@@ -564,9 +564,6 @@ export class GameScene extends Phaser.Scene {
         this.playTone({ frequency: 360, type: 'sine', duration: 0.05, volume: 0.08, frequencyEnd: 420 });
         this.playTone({ frequency: 480, type: 'sine', duration: 0.06, volume: 0.07, frequencyEnd: 560 });
         break;
-      case 'jam':
-        this.playTone({ frequency: 180, type: 'sawtooth', duration: 0.18, volume: 0.16, frequencyEnd: 110 });
-        break;
       case 'win':
         this.playTone({ frequency: 523, type: 'triangle', duration: 0.09, volume: 0.12, frequencyEnd: 659 });
         this.playTone({ frequency: 659, type: 'triangle', duration: 0.1, volume: 0.12, frequencyEnd: 784 });
@@ -876,8 +873,6 @@ export class GameScene extends Phaser.Scene {
       queue: [],
       conveyor: [],
       conveyorCapacity: 3,
-      jamWarnings: 0,
-      jamLimit: 2,
       launchedHistory: [],
       destroyedCount: 0,
       totalCubes: board.filter(c => c.alive).length,
@@ -927,22 +922,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (this.state.conveyor.length >= this.state.conveyorCapacity) {
-      this.state.jamWarnings += 1;
-      if (this.state.jamWarnings >= this.state.jamLimit) {
-        this.state.phase = 'lose';
-        track('level_fail', {
-          levelIndex: this.currentLevelIndex,
-          mode: this.currentMode,
-          reason: 'jam',
-          durationMs: Math.round(performance.now() - this.levelStartMs),
-        });
-        this.showOverlay('JAMMED', 'The conveyor maxed out twice before space opened. Undo or restart to recover.');
-        this.playSfx('jam');
-        this.setStatus('Conveyor jam. The run is lost.');
-      } else {
-        this.playSfx('jam');
-        this.setStatus('Conveyor is at capacity. Another forced launch will jam it.');
-      }
+      this.playSfx('blocked');
+      this.setStatus('Conveyor is full. Wait for a pig to clear or return before launching another.');
       this.syncPresentation();
       return;
     }
@@ -993,7 +974,6 @@ export class GameScene extends Phaser.Scene {
       blockedCooldown: 0,
       travelMs: 6200,
     });
-    this.state.jamWarnings = 0;
     this.playSfx('launch');
     this.setStatus(`${COLOR_THEMES[frontPig.color].label} pig launched onto the lower conveyor.`);
     this.syncPresentation();
@@ -1693,7 +1673,6 @@ export class GameScene extends Phaser.Scene {
       })),
       destroyedCount: this.state.destroyedCount,
       totalCubes: this.state.totalCubes,
-      jamWarnings: this.state.jamWarnings,
       conveyorCapacity: this.state.conveyorCapacity,
       lastAction: this.state.lastAction,
       canUndo: this.undoStack.length > 0,
