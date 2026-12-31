@@ -4,12 +4,17 @@ import { gameState } from '../state/gameState.js';
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('BootScene');
+    this.loadingUI = null;
+    this.handleLoadProgress = null;
+    this.handleLoadComplete = null;
   }
 
   preload() {
     gameState.currentScene = 'BootScene';
     gameState.phase = 'booting';
-    this.load.image('premium-panel', '/assets/premium/panel.png');
+
+    this.createLoadingScreen();
+
     this.load.image('pig-red', '/assets/premium/pig-red.png');
     this.load.image('pig-yellow', '/assets/premium/pig-yellow.png');
     this.load.image('pig-green', '/assets/premium/pig-green.png');
@@ -18,7 +23,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('pig-red-right', '/assets/premium/pig-red-right-premium.png');
     this.load.image('pig-yellow-back', '/assets/premium/pig-yellow-back-premium.png');
     this.load.image('pig-yellow-left', '/assets/premium/pig-yellow-left-premium.png');
-    this.load.image('pig-yellow-right', '/assets/premium/pig-yellow-right-premium.png');
+    // Note: `pig-yellow-right` is intentionally omitted; GameScene falls back to `pig-yellow-left` flipped horizontally.
     this.load.image('pig-green-back', '/assets/premium/pig-green-back-premium.png');
     this.load.image('pig-green-left', '/assets/premium/pig-green-left-premium.png');
     this.load.image('pig-green-right', '/assets/premium/pig-green-right-premium.png');
@@ -62,10 +67,6 @@ export class BootScene extends Phaser.Scene {
     this.load.image('pig-teal-back', '/assets/premium/pig-teal-back-premium.png');
     this.load.image('pig-teal-left', '/assets/premium/pig-teal-left-premium.png');
     this.load.image('pig-teal-right', '/assets/premium/pig-teal-right-premium.png');
-    this.load.image('cube-blue', '/assets/premium/cube-blue.png');
-    this.load.image('cube-red', '/assets/premium/cube-red.png');
-    this.load.image('cube-yellow', '/assets/premium/cube-yellow.png');
-    this.load.image('cube-green', '/assets/premium/cube-green.png');
     [
       'red',
       'yellow',
@@ -88,7 +89,139 @@ export class BootScene extends Phaser.Scene {
     this.load.image('ui-bench-column', '/assets/premium-ui/bench-column-card.png');
   }
 
+  createLoadingScreen() {
+    const cx = this.scale.width / 2;
+    const cy = this.scale.height / 2;
+    const barWidth = 620;
+    const barHeight = 30;
+    const barX = cx - barWidth / 2;
+    const barY = cy + 68;
+    const innerPad = 5;
+    const maxFillWidth = barWidth - innerPad * 2;
+    const fillHeight = barHeight - innerPad * 2;
+
+    const backdrop = this.add.graphics();
+    backdrop.fillGradientStyle(0x0b1b3a, 0x0b1b3a, 0x132f5e, 0x132f5e, 1);
+    backdrop.fillRect(0, 0, this.scale.width, this.scale.height);
+    backdrop.fillStyle(0x2899e8, 0.14);
+    backdrop.fillCircle(cx, cy - 80, 340);
+    backdrop.fillStyle(0x27e2c9, 0.08);
+    backdrop.fillCircle(cx, cy + 40, 260);
+
+    const emblems = this.add.graphics();
+    const emblemColors = [0xed1f23, 0xffaa22, 0x7bc792, 0x2899e8];
+    const tileSize = 44;
+    const tileGap = 16;
+    const totalRowWidth = emblemColors.length * tileSize + (emblemColors.length - 1) * tileGap;
+    const startX = cx - totalRowWidth / 2;
+    emblemColors.forEach((hex, idx) => {
+      const tx = startX + idx * (tileSize + tileGap);
+      const ty = cy - 210;
+      emblems.fillStyle(0x071221, 0.45);
+      emblems.fillRoundedRect(tx + 2, ty + 6, tileSize, tileSize, 12);
+      emblems.fillStyle(hex, 1);
+      emblems.fillRoundedRect(tx, ty, tileSize, tileSize, 12);
+      emblems.fillStyle(0xffffff, 0.35);
+      emblems.fillRoundedRect(tx + 7, ty + 6, tileSize - 14, 10, 5);
+      emblems.lineStyle(2, 0xffffff, 0.45);
+      emblems.strokeRoundedRect(tx + 1, ty + 1, tileSize - 2, tileSize - 2, 11);
+    });
+
+    const title = this.add
+      .text(cx, cy - 92, 'PIXEL POWER', {
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '82px',
+        fontStyle: 'bold',
+        color: '#f4f9ff',
+        letterSpacing: 4,
+      })
+      .setOrigin(0.5)
+      .setShadow(0, 8, '#07142b', 18, false, true);
+
+    const subtitle = this.add
+      .text(cx, cy - 8, 'LOADING PIXELS...', {
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: '#8ec8f5',
+        letterSpacing: 5,
+      })
+      .setOrigin(0.5);
+
+    const track = this.add.graphics();
+    track.fillStyle(0x071226, 0.85);
+    track.fillRoundedRect(barX - 4, barY - 4, barWidth + 8, barHeight + 8, 19);
+    track.lineStyle(2.5, 0x3b6ba6, 0.85);
+    track.strokeRoundedRect(barX - 2, barY - 2, barWidth + 4, barHeight + 4, 17);
+
+    const glow = this.add.graphics();
+    const fill = this.add.graphics();
+
+    const percentText = this.add
+      .text(cx, barY + barHeight + 38, '0%', {
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: '#d8efff',
+      })
+      .setOrigin(0.5);
+
+    const drawProgress = (value) => {
+      const clamped = Math.max(0, Math.min(1, Number(value) || 0));
+      const fillWidth = Math.max(clamped > 0 ? fillHeight : 0, Math.round(maxFillWidth * clamped));
+      glow.clear();
+      fill.clear();
+      if (fillWidth > 0) {
+        glow.fillStyle(0x27e2c9, 0.22);
+        glow.fillRoundedRect(barX + innerPad - 4, barY + innerPad - 4, fillWidth + 8, fillHeight + 8, 14);
+        fill.fillGradientStyle(0x2899e8, 0x27e2c9, 0x1a74c9, 0x1fbba8, 1);
+        fill.fillRoundedRect(barX + innerPad, barY + innerPad, fillWidth, fillHeight, 10);
+        fill.fillStyle(0xffffff, 0.32);
+        fill.fillRoundedRect(
+          barX + innerPad + 6,
+          barY + innerPad + 3,
+          Math.max(0, fillWidth - 12),
+          6,
+          3,
+        );
+      }
+      percentText.setText(`${Math.round(clamped * 100)}%`);
+    };
+
+    drawProgress(0);
+
+    this.loadingUI = [backdrop, emblems, title, subtitle, track, glow, fill, percentText];
+
+    this.handleLoadProgress = (value) => {
+      drawProgress(value);
+    };
+
+    this.handleLoadComplete = () => {
+      drawProgress(1);
+      subtitle.setText('READY');
+    };
+
+    this.load.on('progress', this.handleLoadProgress);
+    this.load.on('complete', this.handleLoadComplete);
+  }
+
+  destroyLoadingScreen() {
+    if (this.handleLoadProgress) {
+      this.load.off('progress', this.handleLoadProgress);
+      this.handleLoadProgress = null;
+    }
+    if (this.handleLoadComplete) {
+      this.load.off('complete', this.handleLoadComplete);
+      this.handleLoadComplete = null;
+    }
+    if (this.loadingUI) {
+      this.loadingUI.forEach((item) => item?.destroy());
+      this.loadingUI = null;
+    }
+  }
+
   create() {
+    this.destroyLoadingScreen();
     this.createTextures();
     gameState.phase = 'menu';
     this.scene.start('MenuScene');

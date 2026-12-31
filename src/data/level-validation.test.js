@@ -72,3 +72,107 @@ test('validateLevel rejects a bench pig with non-positive ammo', () => {
     /ammo/i,
   );
 });
+
+test('validateLevel rejects an all-null layout', () => {
+  const bad = { ...VALID_LEVEL, layout: [[null, null], [null, null]] };
+  assert.throws(
+    () => validateLevel(bad, 0),
+    /empty/i,
+  );
+});
+
+test('validateLevel rejects missing id, name, or description', () => {
+  for (const field of ['id', 'name', 'description']) {
+    const bad = { ...VALID_LEVEL, [field]: '' };
+    assert.throws(() => validateLevel(bad, 0), new RegExp(field, 'i'));
+    const missing = { ...VALID_LEVEL, [field]: undefined };
+    assert.throws(() => validateLevel(missing, 0), new RegExp(field, 'i'));
+  }
+});
+
+test('validateLevel accepts valid special mechanics fields', () => {
+  const rich = {
+    id: 'rich',
+    name: 'Rich Mechanics',
+    description: 'Has all optional special mechanics.',
+    layout: [
+      ['red', 'blue', 'teal'],
+      ['yellow', 'green', 'purple'],
+    ],
+    bench: [
+      { color: 'red', ammo: 2 },
+      { color: 'blue', ammo: 1 },
+      { color: 'teal', ammo: 1 },
+      { color: 'yellow', ammo: 1 },
+      { color: 'green', ammo: 1 },
+      { color: 'purple', ammo: 1 },
+    ],
+    armoredCells: [{ row: 0, col: 0, hp: 2 }],
+    mysteryCells: [{ row: 0, col: 1 }],
+    powerCells: [{ row: 1, col: 2, kind: 'burst' }],
+    frozenColumns: [{ col: 3, unlockAtCleared: 2 }],
+  };
+  assert.doesNotThrow(() => validateLevel(rich, 0));
+});
+
+test('validateLevel rejects invalid armoredCells', () => {
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, armoredCells: [{ row: 0, col: 0, hp: 1 }] }, 0),
+    /hp >= 2/i,
+  );
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, armoredCells: [{ row: 0, col: 1, hp: 2 }] }, 0),
+    /empty cell/i,
+  );
+  assert.throws(
+    () => validateLevel({
+      ...VALID_LEVEL,
+      armoredCells: [{ row: 0, col: 0, hp: 2 }, { row: 0, col: 0, hp: 2 }],
+    }, 0),
+    /duplicate/i,
+  );
+});
+
+test('validateLevel rejects invalid mysteryCells', () => {
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, mysteryCells: [{ row: 0, col: 1 }] }, 0),
+    /empty cell/i,
+  );
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, mysteryCells: [{ row: 5, col: 0 }] }, 0),
+    /invalid row/i,
+  );
+});
+
+test('validateLevel rejects invalid powerCells', () => {
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, powerCells: [{ row: 0, col: 0, kind: 'laser' }] }, 0),
+    /invalid kind/i,
+  );
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, powerCells: [{ row: 1, col: 0, kind: 'row' }] }, 0),
+    /empty cell/i,
+  );
+});
+
+test('validateLevel rejects invalid frozenColumns', () => {
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, frozenColumns: [{ col: 5, unlockAtCleared: 1 }] }, 0),
+    /invalid col/i,
+  );
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, frozenColumns: [{ col: 0, unlockAtCleared: 0 }] }, 0),
+    /unlockAtCleared/i,
+  );
+  assert.throws(
+    () => validateLevel({ ...VALID_LEVEL, frozenColumns: [{ col: 0, unlockAtCleared: 2 }] }, 0),
+    /totalCubes/i,
+  );
+  assert.throws(
+    () => validateLevel({
+      ...VALID_LEVEL,
+      frozenColumns: [{ col: 0, unlockAtCleared: 1 }, { col: 0, unlockAtCleared: 1 }],
+    }, 0),
+    /duplicate/i,
+  );
+});

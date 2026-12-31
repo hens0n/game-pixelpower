@@ -6,10 +6,18 @@ const COLOR_MAP = {
   yellow: '#ffd74f',
   green: '#6be49a',
   blue: '#77c2ff',
-  purple: '#b15cff',
   orange: '#ff9f40',
+  purple: '#b15cff',
+  brown: '#9c6644',
+  pink: '#f5a6c2',
+  white: '#e8edf2',
+  black: '#2a2e38',
+  gray: '#8f96a3',
+  tan: '#e2c598',
   teal: '#2fd6c4',
 };
+
+const DARK_COLORS = new Set(['black', 'brown', 'purple', 'gray']);
 
 const TIER_CLASSES = {
   easy: 'filter-easy',
@@ -105,7 +113,7 @@ function renderFilters() {
     btn.className = `filter-btn ${tierClass} ${tier === activeFilter ? 'active' : ''}`;
     const count = tier === 'all' ? candidates.length : candidates.filter(c => c.meta.tier === tier).length;
     btn.textContent = `${tier.charAt(0).toUpperCase() + tier.slice(1)} (${count})`;
-    btn.onclick = () => { activeFilter = tier; renderCards(); };
+    btn.onclick = () => { activeFilter = tier; renderFilters(); renderCards(); };
     container.appendChild(btn);
   }
 }
@@ -229,8 +237,8 @@ function renderInfo(candidate) {
   for (const p of candidate.bench) {
     const chip = document.createElement('span');
     chip.className = 'bench-chip';
-    chip.style.background = COLOR_MAP[p.color];
-    chip.style.color = '#000';
+    chip.style.background = COLOR_MAP[p.color] || '#888';
+    chip.style.color = DARK_COLORS.has(p.color) ? '#fff' : '#000';
     chip.textContent = `${p.color} x${p.ammo}`;
     chips.appendChild(chip);
   }

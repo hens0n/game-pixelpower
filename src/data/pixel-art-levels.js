@@ -1,17 +1,17 @@
-// Auto-generated pixel art levels 51-100
-// Generated on 2026-04-13T17:59:23.685Z
+// Pixel art levels 51-100 (curated & deterministically shuffled benches)
 
 export const pixelArtLevels = [
   {
     "id": "fish",
     "name": "Fish",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A bright reef fish gliding across the grid with shimmering fins.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
         null,
         null,
-        "blue",
+        "teal",
         null,
         null,
         null,
@@ -20,7 +20,7 @@ export const pixelArtLevels = [
       [
         null,
         null,
-        "blue",
+        "teal",
         "orange",
         "orange",
         null,
@@ -70,7 +70,7 @@ export const pixelArtLevels = [
       [
         null,
         null,
-        "blue",
+        "teal",
         "orange",
         "orange",
         null,
@@ -81,7 +81,7 @@ export const pixelArtLevels = [
         null,
         null,
         null,
-        "blue",
+        "teal",
         null,
         null,
         null,
@@ -90,35 +90,40 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
         "color": "orange",
         "ammo": 7
       },
       {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
+        "color": "teal",
+        "ammo": 4
       },
       {
         "color": "white",
         "ammo": 3
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "blue",
+        "ammo": 4
       }
     ]
   },
   {
     "id": "house",
     "name": "House",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A cozy cottage with a pitched roof, sturdy door, and bright window.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -203,47 +208,48 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "red",
-        "ammo": 6
-      },
-      {
-        "color": "red",
-        "ammo": 6
-      },
-      {
-        "color": "red",
-        "ammo": 6
-      },
-      {
         "color": "brown",
         "ammo": 8
       },
       {
         "color": "brown",
         "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 7
       },
       {
         "color": "blue",
         "ammo": 4
       },
       {
+        "color": "red",
+        "ammo": 6
+      },
+      {
         "color": "white",
         "ammo": 5
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 8
+      },
+      {
+        "color": "red",
+        "ammo": 6
+      },
+      {
+        "color": "red",
+        "ammo": 6
       }
     ]
   },
   {
     "id": "cat",
     "name": "Cat",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A curious tabby sitting tall with pointed ears and emerald eyes.",
+    "dailyEligible": true,
     "layout": [
       [
         "orange",
@@ -351,20 +357,8 @@ export const pixelArtLevels = [
         "ammo": 8
       },
       {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
+        "color": "green",
+        "ammo": 2
       },
       {
         "color": "orange",
@@ -375,8 +369,20 @@ export const pixelArtLevels = [
         "ammo": 6
       },
       {
-        "color": "green",
-        "ammo": 2
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 7
       },
       {
         "color": "black",
@@ -387,7 +393,8 @@ export const pixelArtLevels = [
   {
     "id": "heart",
     "name": "Pixel Heart",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A gleaming pixel heart blushing with pink and pearl highlights.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -472,39 +479,57 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
+        "color": "pink",
+        "ammo": 1
       },
       {
         "color": "red",
         "ammo": 7
       },
       {
-        "color": "pink",
-        "ammo": 1
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "red",
+        "ammo": 8
       },
       {
         "color": "white",
         "ammo": 1
+      },
+      {
+        "color": "red",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "frog",
     "name": "Frog",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A cheerful pond frog ready to leap, belly glowing golden.",
+    "dailyEligible": true,
+    "mysteryCells": [
+      {
+        "row": 1,
+        "col": 1
+      },
+      {
+        "row": 1,
+        "col": 6
+      }
+    ],
+    "powerCells": [
+      {
+        "row": 5,
+        "col": 3,
+        "kind": "row"
+      }
+    ],
     "layout": [
       [
         null,
@@ -590,42 +615,43 @@ export const pixelArtLevels = [
     "bench": [
       {
         "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "red",
+        "ammo": 4
+      },
+      {
+        "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "green",
         "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
       },
       {
         "color": "yellow",
         "ammo": 6
       },
       {
-        "color": "red",
-        "ammo": 4
+        "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "barn",
     "name": "Barn",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A classic red country barn framed in warm timber beams.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -729,51 +755,52 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
         "color": "brown",
         "ammo": 8
       },
       {
         "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "white",
         "ammo": 7
       },
       {
         "color": "white",
         "ammo": 6
+      },
+      {
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "bird",
     "name": "Bird",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A perky little robin puffing out its bright red breast.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -858,24 +885,24 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "brown",
+        "ammo": 6
+      },
+      {
         "color": "red",
         "ammo": 6
       },
       {
         "color": "red",
+        "ammo": 6
+      },
+      {
+        "color": "brown",
         "ammo": 6
       },
       {
         "color": "brown",
         "ammo": 7
-      },
-      {
-        "color": "brown",
-        "ammo": 6
-      },
-      {
-        "color": "brown",
-        "ammo": 6
       },
       {
         "color": "yellow",
@@ -886,7 +913,8 @@ export const pixelArtLevels = [
   {
     "id": "shamrock",
     "name": "Shamrock",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A lucky four-leaf clover edged in a sunny golden halo.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -971,39 +999,40 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "yellow",
+        "ammo": 6
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
         "color": "yellow",
         "ammo": 6
       },
       {
         "color": "yellow",
         "ammo": 6
-      },
-      {
-        "color": "yellow",
-        "ammo": 6
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 8
       }
     ]
   },
   {
     "id": "lighthouse",
     "name": "Lighthouse",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A striped coastal beacon shining bright above the waves.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -1128,12 +1157,20 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "yellow",
-        "ammo": 6
+        "color": "red",
+        "ammo": 8
       },
       {
-        "color": "white",
-        "ammo": 6
+        "color": "red",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 8
+      },
+      {
+        "color": "blue",
+        "ammo": 8
       },
       {
         "color": "white",
@@ -1144,27 +1181,20 @@ export const pixelArtLevels = [
         "ammo": 5
       },
       {
-        "color": "red",
-        "ammo": 8
+        "color": "yellow",
+        "ammo": 6
       },
       {
-        "color": "red",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 8
+        "color": "white",
+        "ammo": 6
       }
     ]
   },
   {
     "id": "turtle",
     "name": "Turtle",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A serene sea turtle paddling by with a patterned shell.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -1289,11 +1319,23 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "green",
+        "color": "brown",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
         "ammo": 8
       },
       {
         "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
         "ammo": 8
       },
       {
@@ -1305,19 +1347,7 @@ export const pixelArtLevels = [
         "ammo": 7
       },
       {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
+        "color": "green",
         "ammo": 8
       },
       {
@@ -1329,7 +1359,8 @@ export const pixelArtLevels = [
   {
     "id": "easter-egg",
     "name": "Easter Egg",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A festive painted egg banded with playful spring stripes.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -1433,23 +1464,15 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "purple",
-        "ammo": 8
-      },
-      {
-        "color": "purple",
-        "ammo": 8
-      },
-      {
-        "color": "purple",
-        "ammo": 8
-      },
-      {
         "color": "pink",
         "ammo": 6
       },
       {
-        "color": "pink",
+        "color": "purple",
+        "ammo": 8
+      },
+      {
+        "color": "blue",
         "ammo": 6
       },
       {
@@ -1457,27 +1480,36 @@ export const pixelArtLevels = [
         "ammo": 7
       },
       {
-        "color": "yellow",
-        "ammo": 7
+        "color": "purple",
+        "ammo": 8
       },
       {
-        "color": "blue",
-        "ammo": 6
-      },
-      {
-        "color": "blue",
+        "color": "pink",
         "ammo": 6
       },
       {
         "color": "green",
         "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 6
+      },
+      {
+        "color": "yellow",
+        "ammo": 7
+      },
+      {
+        "color": "purple",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "butterfly",
     "name": "Butterfly",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A jeweled monarch spreading twin symmetrical wings.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -1602,20 +1634,12 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "purple",
+        "color": "orange",
         "ammo": 8
       },
       {
-        "color": "purple",
-        "ammo": 7
-      },
-      {
-        "color": "purple",
-        "ammo": 7
-      },
-      {
-        "color": "purple",
-        "ammo": 7
+        "color": "black",
+        "ammo": 4
       },
       {
         "color": "purple",
@@ -1630,105 +1654,78 @@ export const pixelArtLevels = [
         "ammo": 8
       },
       {
-        "color": "orange",
-        "ammo": 8
+        "color": "purple",
+        "ammo": 7
+      },
+      {
+        "color": "purple",
+        "ammo": 7
       },
       {
         "color": "yellow",
         "ammo": 8
       },
       {
-        "color": "black",
-        "ammo": 4
+        "color": "purple",
+        "ammo": 8
+      },
+      {
+        "color": "purple",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "windmill",
     "name": "Windmill",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A Dutch windmill turning four crisp sails above its stone base.",
+    "dailyEligible": true,
     "layout": [
       [
-        null,
-        null,
-        null,
-        "white",
         "white",
         "white",
         null,
         null,
         null,
-        null
-      ],
-      [
+        null,
         null,
         null,
         "white",
-        "gray",
-        "white",
-        "gray",
-        "white",
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        "white",
-        "gray",
-        "white",
-        "gray",
-        "white",
-        "gray",
-        "white",
-        null,
-        null
+        "white"
       ],
       [
         "white",
         "gray",
         "white",
-        "brown",
-        "brown",
-        "brown",
+        null,
+        null,
+        null,
+        null,
         "white",
         "gray",
+        "white"
+      ],
+      [
+        null,
+        "white",
+        "brown",
+        "gray",
+        null,
+        null,
+        "gray",
+        "brown",
         "white",
         null
       ],
       [
         null,
         null,
-        null,
-        "brown",
         "gray",
         "brown",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        "white",
-        "gray",
-        "white",
         "brown",
         "brown",
         "brown",
-        "white",
         "gray",
-        "white",
-        null
-      ],
-      [
-        null,
-        "white",
-        null,
-        "gray",
-        "brown",
-        "gray",
-        null,
-        "white",
         null,
         null
       ],
@@ -1736,21 +1733,9 @@ export const pixelArtLevels = [
         null,
         null,
         null,
-        "gray",
         "brown",
-        "gray",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        "brown",
-        "brown",
-        "brown",
-        "brown",
+        "white",
+        "white",
         "brown",
         null,
         null,
@@ -1759,36 +1744,88 @@ export const pixelArtLevels = [
       [
         null,
         null,
+        "gray",
         "brown",
+        "brown",
+        "brown",
+        "brown",
+        "gray",
+        null,
+        null
+      ],
+      [
+        null,
+        "white",
+        "brown",
+        "gray",
+        "brown",
+        "brown",
+        "gray",
+        "brown",
+        "white",
+        null
+      ],
+      [
+        "white",
+        "gray",
+        "white",
+        "brown",
+        "gray",
+        "gray",
+        "brown",
+        "white",
+        "gray",
+        "white"
+      ],
+      [
+        "white",
+        "white",
+        null,
         "brown",
         "brown",
         "brown",
         "brown",
         null,
+        "white",
+        "white"
+      ],
+      [
+        null,
+        null,
+        "gray",
+        "brown",
+        "brown",
+        "brown",
+        "brown",
+        "gray",
         null,
         null
       ]
     ],
     "bench": [
       {
-        "color": "white",
-        "ammo": 7
+        "color": "gray",
+        "ammo": 8
       },
       {
         "color": "white",
         "ammo": 7
       },
       {
-        "color": "white",
+        "color": "brown",
         "ammo": 6
       },
       {
         "color": "gray",
+        "ammo": 8
+      },
+      {
+        "color": "white",
         "ammo": 7
       },
       {
-        "color": "gray",
-        "ammo": 7
+        "color": "white",
+        "ammo": 8
       },
       {
         "color": "brown",
@@ -1807,7 +1844,8 @@ export const pixelArtLevels = [
   {
     "id": "dog",
     "name": "Dog",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A happy pup with floppy ears sitting patiently for treats.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -1912,23 +1950,19 @@ export const pixelArtLevels = [
     "bench": [
       {
         "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
         "ammo": 6
       },
       {
         "color": "brown",
-        "ammo": 6
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 2
       },
       {
         "color": "brown",
-        "ammo": 6
-      },
-      {
-        "color": "tan",
-        "ammo": 8
+        "ammo": 7
       },
       {
         "color": "tan",
@@ -1939,139 +1973,156 @@ export const pixelArtLevels = [
         "ammo": 6
       },
       {
-        "color": "tan",
+        "color": "brown",
         "ammo": 6
-      },
-      {
-        "color": "black",
-        "ammo": 2
       },
       {
         "color": "white",
         "ammo": 2
+      },
+      {
+        "color": "tan",
+        "ammo": 7
+      },
+      {
+        "color": "tan",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "firework",
     "name": "Firework",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A dazzling starburst exploding outward from a golden core.",
+    "dailyEligible": true,
+    "powerCells": [
+      {
+        "row": 4,
+        "col": 4,
+        "kind": "burst"
+      },
+      {
+        "row": 5,
+        "col": 5,
+        "kind": "burst"
+      }
+    ],
     "layout": [
       [
         null,
         null,
         null,
-        "blue",
         null,
-        "red",
+        "yellow",
+        "yellow",
         null,
         null,
         null,
         null
       ],
       [
+        null,
+        "red",
+        null,
+        null,
+        "red",
+        "red",
+        null,
+        null,
+        "red",
+        null
+      ],
+      [
+        null,
+        null,
+        "blue",
         null,
         "white",
-        null,
-        null,
-        "blue",
-        null,
-        null,
-        "red",
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        "red",
-        null,
         "white",
         null,
         "blue",
         null,
-        null,
         null
       ],
       [
-        "blue",
+        null,
         null,
         null,
         "white",
         "yellow",
-        "white",
-        null,
-        null,
-        "red",
-        null
-      ],
-      [
-        null,
-        "red",
-        "white",
         "yellow",
         "white",
-        "yellow",
-        "white",
-        "blue",
+        null,
         null,
         null
       ],
       [
-        null,
-        null,
+        "yellow",
         "blue",
         "white",
         "yellow",
         "white",
-        "red",
-        null,
-        null,
-        null
-      ],
-      [
-        "red",
-        null,
-        null,
+        "white",
+        "yellow",
         "white",
         "blue",
-        "white",
-        null,
-        null,
-        "white",
-        null
+        "yellow"
       ],
       [
-        null,
-        null,
+        "yellow",
         "blue",
-        null,
         "white",
-        null,
-        "red",
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        "red",
-        null,
-        null,
+        "yellow",
+        "white",
+        "white",
+        "yellow",
+        "white",
         "blue",
-        null,
-        null,
-        "white",
-        null,
-        null
+        "yellow"
       ],
       [
         null,
         null,
         null,
         "white",
+        "yellow",
+        "yellow",
+        "white",
+        null,
+        null,
+        null
+      ],
+      [
+        null,
         null,
         "blue",
+        null,
+        "white",
+        "white",
+        null,
+        "blue",
+        null,
+        null
+      ],
+      [
+        null,
+        "red",
+        null,
+        null,
+        "red",
+        "red",
+        null,
+        null,
+        "red",
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        "yellow",
+        "yellow",
         null,
         null,
         null,
@@ -2080,39 +2131,35 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "blue",
-        "ammo": 5
+        "color": "white",
+        "ammo": 8
       },
       {
         "color": "blue",
-        "ammo": 5
+        "ammo": 8
       },
       {
         "color": "red",
-        "ammo": 5
-      },
-      {
-        "color": "red",
-        "ammo": 4
+        "ammo": 8
       },
       {
         "color": "white",
         "ammo": 8
       },
       {
-        "color": "white",
-        "ammo": 7
+        "color": "yellow",
+        "ammo": 8
       },
       {
         "color": "yellow",
-        "ammo": 4
+        "ammo": 8
       }
     ]
   },
   {
     "id": "church",
     "name": "Church",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A quiet village steeple crowned with a glowing stained window.",
     "layout": [
       [
         null,
@@ -2237,35 +2284,11 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "yellow",
-        "ammo": 1
-      },
-      {
-        "color": "white",
-        "ammo": 10
-      },
-      {
         "color": "white",
         "ammo": 8
       },
       {
         "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
         "ammo": 7
       },
       {
@@ -2275,13 +2298,38 @@ export const pixelArtLevels = [
       {
         "color": "brown",
         "ammo": 5
+      },
+      {
+        "color": "white",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 8
+      },
+      {
+        "color": "yellow",
+        "ammo": 1
+      },
+      {
+        "color": "white",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "gray",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "fox",
     "name": "Fox",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A sly woodland fox tucked neatly beside its bushy white-tipped tail.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -2405,48 +2453,49 @@ export const pixelArtLevels = [
       ]
     ],
     "bench": [
+      {
+        "color": "white",
+        "ammo": 6
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
       {
         "color": "black",
         "ammo": 7
       },
       {
         "color": "orange",
-        "ammo": 10
-      },
-      {
-        "color": "orange",
         "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 6
       }
     ]
   },
   {
     "id": "pumpkin",
     "name": "Pumpkin",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A plump harvest pumpkin topped with a curling green stem.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -2550,32 +2599,36 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
         "color": "green",
         "ammo": 4
-      },
-      {
-        "color": "orange",
-        "ammo": 10
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
       },
       {
         "color": "black",
@@ -2586,7 +2639,8 @@ export const pixelArtLevels = [
   {
     "id": "rabbit",
     "name": "Rabbit",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A snowy bunny sitting upright with rosy pink ears.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -2690,31 +2744,35 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "white",
-        "ammo": 9
+        "color": "gray",
+        "ammo": 6
       },
       {
         "color": "white",
-        "ammo": 8
+        "ammo": 6
+      },
+      {
+        "color": "gray",
+        "ammo": 6
       },
       {
         "color": "white",
-        "ammo": 8
+        "ammo": 7
       },
       {
         "color": "white",
-        "ammo": 8
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 6
       },
       {
         "color": "pink",
-        "ammo": 6
-      },
-      {
-        "color": "gray",
-        "ammo": 6
-      },
-      {
-        "color": "gray",
         "ammo": 6
       }
     ]
@@ -2722,7 +2780,13 @@ export const pixelArtLevels = [
   {
     "id": "treehouse",
     "name": "Treehouse",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A secret wooden hideout nestled high in a leafy canopy.",
+    "frozenColumns": [
+      {
+        "col": 2,
+        "unlockAtCleared": 10
+      }
+    ],
     "layout": [
       [
         null,
@@ -2847,28 +2911,28 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "green",
-        "ammo": 9
+        "color": "brown",
+        "ammo": 6
       },
       {
         "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
+        "ammo": 8
       },
       {
         "color": "brown",
         "ammo": 6
       },
       {
-        "color": "brown",
-        "ammo": 6
+        "color": "green",
+        "ammo": 8
       },
       {
         "color": "brown",
         "ammo": 5
+      },
+      {
+        "color": "green",
+        "ammo": 7
       },
       {
         "color": "yellow",
@@ -2879,7 +2943,8 @@ export const pixelArtLevels = [
   {
     "id": "penguin",
     "name": "Penguin",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A tuxedoed penguin waddling happily across crisp ice.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -3005,46 +3070,46 @@ export const pixelArtLevels = [
     "bench": [
       {
         "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 6
-      },
-      {
-        "color": "blue",
-        "ammo": 6
-      },
-      {
-        "color": "black",
-        "ammo": 8
-      },
-      {
-        "color": "black",
-        "ammo": 7
-      },
-      {
-        "color": "black",
-        "ammo": 6
-      },
-      {
-        "color": "black",
-        "ammo": 6
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
         "ammo": 6
       },
       {
         "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 6
+      },
+      {
+        "color": "white",
+        "ammo": 6
+      },
+      {
+        "color": "black",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
         "ammo": 7
       }
     ]
@@ -3052,7 +3117,22 @@ export const pixelArtLevels = [
   {
     "id": "ghost",
     "name": "Ghost",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A friendly little phantom drifting past with spooky dark eyes.",
+    "dailyEligible": true,
+    "mysteryCells": [
+      {
+        "row": 3,
+        "col": 2
+      },
+      {
+        "row": 3,
+        "col": 5
+      },
+      {
+        "row": 6,
+        "col": 4
+      }
+    ],
     "layout": [
       [
         null,
@@ -3156,7 +3236,27 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "purple",
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 5
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "black",
         "ammo": 6
       },
       {
@@ -3165,42 +3265,48 @@ export const pixelArtLevels = [
       },
       {
         "color": "white",
-        "ammo": 11
-      },
-      {
-        "color": "white",
         "ammo": 8
       },
       {
-        "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "black",
+        "color": "purple",
         "ammo": 6
       },
       {
-        "color": "black",
-        "ammo": 5
+        "color": "white",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "castle",
     "name": "Castle",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A twin-towered fortress flying its royal crimson banner.",
+    "armoredCells": [
+      {
+        "row": 3,
+        "col": 2,
+        "hp": 2
+      },
+      {
+        "row": 3,
+        "col": 8,
+        "hp": 2
+      },
+      {
+        "row": 6,
+        "col": 5,
+        "hp": 2
+      },
+      {
+        "row": 7,
+        "col": 5,
+        "hp": 2
+      }
+    ],
     "layout": [
       [
         null,
@@ -3352,19 +3458,23 @@ export const pixelArtLevels = [
         "ammo": 8
       },
       {
-        "color": "gray",
-        "ammo": 8
-      },
-      {
-        "color": "gray",
-        "ammo": 8
+        "color": "brown",
+        "ammo": 7
       },
       {
         "color": "gray",
         "ammo": 8
       },
       {
+        "color": "brown",
+        "ammo": 6
+      },
+      {
         "color": "gray",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
         "ammo": 7
       },
       {
@@ -3372,16 +3482,8 @@ export const pixelArtLevels = [
         "ammo": 7
       },
       {
-        "color": "gray",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
-        "ammo": 7
+        "color": "brown",
+        "ammo": 6
       },
       {
         "color": "red",
@@ -3392,27 +3494,36 @@ export const pixelArtLevels = [
         "ammo": 1
       },
       {
-        "color": "brown",
-        "ammo": 8
+        "color": "gray",
+        "ammo": 7
       },
       {
-        "color": "brown",
-        "ammo": 8
+        "color": "gray",
+        "ammo": 7
       },
       {
-        "color": "brown",
+        "color": "gray",
         "ammo": 8
       },
       {
         "color": "brown",
         "ammo": 7
+      },
+      {
+        "color": "gray",
+        "ammo": 8
+      },
+      {
+        "color": "gray",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "owl",
     "name": "Owl",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A wide-eyed night owl perched calmly on its midnight branch.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -3538,31 +3649,7 @@ export const pixelArtLevels = [
     "bench": [
       {
         "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "brown",
         "ammo": 6
-      },
-      {
-        "color": "tan",
-        "ammo": 8
-      },
-      {
-        "color": "tan",
-        "ammo": 8
       },
       {
         "color": "tan",
@@ -3577,15 +3664,52 @@ export const pixelArtLevels = [
         "ammo": 8
       },
       {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
         "color": "black",
         "ammo": 2
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "tan",
+        "ammo": 8
+      },
+      {
+        "color": "tan",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "jack-o-lantern",
     "name": "Jack-o-Lantern",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A grinning carved lantern radiating warm amber light.",
+    "dailyEligible": true,
+    "powerCells": [
+      {
+        "row": 7,
+        "col": 4,
+        "kind": "col"
+      },
+      {
+        "row": 7,
+        "col": 5,
+        "kind": "row"
+      }
+    ],
     "layout": [
       [
         null,
@@ -3709,56 +3833,56 @@ export const pixelArtLevels = [
       ]
     ],
     "bench": [
+      {
+        "color": "yellow",
+        "ammo": 6
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 8
+      },
+      {
+        "color": "orange",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 8
+      },
       {
         "color": "green",
         "ammo": 6
       },
       {
         "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
-        "ammo": 8
-      },
-      {
-        "color": "orange",
         "ammo": 7
       },
       {
         "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "orange",
-        "ammo": 7
-      },
-      {
-        "color": "black",
         "ammo": 8
-      },
-      {
-        "color": "black",
-        "ammo": 8
-      },
-      {
-        "color": "yellow",
-        "ammo": 6
       }
     ]
   },
   {
     "id": "pyramid",
     "name": "Pyramid",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "An ancient desert monument rising above sun-baked sands.",
     "layout": [
       [
         null,
@@ -3911,46 +4035,46 @@ export const pixelArtLevels = [
       },
       {
         "color": "tan",
-        "ammo": 8
+        "ammo": 7
       },
       {
-        "color": "tan",
-        "ammo": 8
+        "color": "yellow",
+        "ammo": 7
       },
       {
-        "color": "tan",
-        "ammo": 8
-      },
-      {
-        "color": "tan",
+        "color": "yellow",
         "ammo": 7
       },
       {
         "color": "tan",
+        "ammo": 8
+      },
+      {
+        "color": "yellow",
         "ammo": 7
+      },
+      {
+        "color": "tan",
+        "ammo": 8
       },
       {
         "color": "brown",
         "ammo": 6
       },
       {
-        "color": "brown",
+        "color": "yellow",
         "ammo": 6
       },
       {
-        "color": "yellow",
+        "color": "tan",
         "ammo": 7
       },
       {
-        "color": "yellow",
-        "ammo": 7
+        "color": "tan",
+        "ammo": 8
       },
       {
-        "color": "yellow",
-        "ammo": 7
-      },
-      {
-        "color": "yellow",
+        "color": "brown",
         "ammo": 6
       },
       {
@@ -3962,7 +4086,7 @@ export const pixelArtLevels = [
   {
     "id": "elephant",
     "name": "Elephant",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A gentle giant with sweeping ears, ivory tusks, and raised trunk.",
     "layout": [
       [
         null,
@@ -4115,35 +4239,31 @@ export const pixelArtLevels = [
       },
       {
         "color": "gray",
+        "ammo": 7
+      },
+      {
+        "color": "gray",
         "ammo": 8
       },
       {
         "color": "gray",
+        "ammo": 7
+      },
+      {
+        "color": "gray",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 1
+      },
+      {
+        "color": "gray",
+        "ammo": 7
+      },
+      {
+        "color": "gray",
         "ammo": 8
-      },
-      {
-        "color": "gray",
-        "ammo": 8
-      },
-      {
-        "color": "gray",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
-        "ammo": 7
       },
       {
         "color": "gray",
@@ -4154,15 +4274,19 @@ export const pixelArtLevels = [
         "ammo": 6
       },
       {
-        "color": "black",
-        "ammo": 1
+        "color": "gray",
+        "ammo": 7
+      },
+      {
+        "color": "gray",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "turkey",
     "name": "Turkey",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A proud harvest turkey fanning out a rainbow of tail feathers.",
     "layout": [
       [
         null,
@@ -4287,32 +4411,32 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "brown",
-        "ammo": 9
-      },
-      {
-        "color": "brown",
-        "ammo": 6
-      },
-      {
-        "color": "brown",
-        "ammo": 6
-      },
-      {
-        "color": "brown",
-        "ammo": 6
-      },
-      {
         "color": "yellow",
         "ammo": 6
       },
       {
         "color": "orange",
-        "ammo": 9
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 6
       },
       {
         "color": "orange",
-        "ammo": 7
+        "ammo": 8
       },
       {
         "color": "red",
@@ -4323,7 +4447,7 @@ export const pixelArtLevels = [
   {
     "id": "snake",
     "name": "Snake",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A coiled jungle viper flicking a bright crimson tongue.",
     "layout": [
       [
         null,
@@ -4439,23 +4563,23 @@ export const pixelArtLevels = [
     "bench": [
       {
         "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "green",
         "ammo": 8
       },
       {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
+        "color": "red",
+        "ammo": 3
       },
       {
         "color": "green",
@@ -4470,95 +4594,85 @@ export const pixelArtLevels = [
         "ammo": 7
       },
       {
-        "color": "red",
-        "ammo": 3
+        "color": "green",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "skyscraper",
     "name": "Skyscraper",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A sleek stepped tower glittering with sunlit glass windows.",
     "layout": [
       [
-        "gray",
-        "blue",
-        "blue",
-        "gray",
-        "gray",
-        "blue",
-        "blue",
-        "gray"
+        null,
+        null,
+        null,
+        "white",
+        "white",
+        null,
+        null,
+        null
       ],
       [
+        null,
+        null,
+        null,
         "gray",
-        "blue",
-        "blue",
         "gray",
-        "gray",
-        "blue",
-        "blue",
-        "gray"
+        null,
+        null,
+        null
       ],
       [
+        null,
+        null,
         "gray",
+        "blue",
+        "blue",
         "gray",
-        "gray",
-        "gray",
-        "gray",
-        "gray",
-        "gray",
-        "gray"
+        null,
+        null
       ],
       [
+        null,
+        null,
         "gray",
-        "blue",
+        "white",
         "blue",
         "gray",
-        "gray",
-        "blue",
-        "blue",
-        "gray"
+        null,
+        null
       ],
       [
-        "gray",
-        "blue",
-        "blue",
+        null,
         "gray",
         "gray",
-        "blue",
-        "blue",
-        "gray"
+        "gray",
+        "gray",
+        "gray",
+        "gray",
+        null
       ],
       [
+        null,
+        "gray",
+        "blue",
+        "gray",
+        "blue",
         "gray",
         "gray",
-        "gray",
-        "gray",
-        "gray",
-        "gray",
-        "gray",
-        "gray"
+        null
       ],
       [
+        null,
+        "gray",
+        "white",
         "gray",
         "blue",
-        "blue",
+        "white",
         "gray",
-        "gray",
-        "blue",
-        "blue",
-        "gray"
-      ],
-      [
-        "gray",
-        "blue",
-        "blue",
-        "gray",
-        "gray",
-        "blue",
-        "blue",
-        "gray"
+        null
       ],
       [
         "gray",
@@ -4567,27 +4681,27 @@ export const pixelArtLevels = [
         "gray",
         "gray",
         "gray",
+        "gray",
+        "gray"
+      ],
+      [
+        "gray",
+        "blue",
+        "blue",
+        "gray",
+        "blue",
+        "blue",
         "gray",
         "gray"
       ],
       [
         "gray",
         "white",
-        "white",
-        "gray",
-        "gray",
-        "white",
-        "white",
-        "gray"
-      ],
-      [
+        "blue",
         "gray",
         "white",
-        "white",
+        "blue",
         "gray",
-        "gray",
-        "white",
-        "white",
         "gray"
       ],
       [
@@ -4596,6 +4710,16 @@ export const pixelArtLevels = [
         "gray",
         "gray",
         "gray",
+        "gray",
+        "gray",
+        "gray"
+      ],
+      [
+        "gray",
+        "gray",
+        "white",
+        "white",
+        "white",
         "gray",
         "gray",
         "gray"
@@ -4621,183 +4745,6 @@ export const pixelArtLevels = [
       {
         "color": "gray",
         "ammo": 8
-      },
-      {
-        "color": "gray",
-        "ammo": 8
-      },
-      {
-        "color": "gray",
-        "ammo": 8
-      },
-      {
-        "color": "gray",
-        "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 8
-      }
-    ]
-  },
-  {
-    "id": "menorah",
-    "name": "Menorah",
-    "description": "Clear the board to reveal the pixel art!",
-    "layout": [
-      [
-        null,
-        null,
-        null,
-        "yellow",
-        "blue",
-        "yellow",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        null,
-        "yellow",
-        "blue",
-        "yellow",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        "yellow",
-        null,
-        "yellow",
-        "blue",
-        "yellow",
-        null,
-        "yellow",
-        null,
-        null
-      ],
-      [
-        null,
-        "yellow",
-        null,
-        "yellow",
-        "blue",
-        "yellow",
-        null,
-        "yellow",
-        null,
-        null
-      ],
-      [
-        "yellow",
-        "blue",
-        "yellow",
-        "blue",
-        "blue",
-        "blue",
-        "yellow",
-        "blue",
-        "yellow",
-        null
-      ],
-      [
-        null,
-        "blue",
-        null,
-        "blue",
-        "blue",
-        "blue",
-        null,
-        "blue",
-        null,
-        null
-      ],
-      [
-        null,
-        "blue",
-        null,
-        "blue",
-        "blue",
-        "blue",
-        null,
-        "blue",
-        null,
-        null
-      ],
-      [
-        null,
-        "blue",
-        null,
-        "blue",
-        "blue",
-        "blue",
-        null,
-        "blue",
-        null,
-        null
-      ],
-      [
-        null,
-        "blue",
-        null,
-        "blue",
-        "blue",
-        "blue",
-        null,
-        "blue",
-        null,
-        null
-      ],
-      [
-        "white",
-        "white",
-        "white",
-        "white",
-        "white",
-        "white",
-        "white",
-        "white",
-        "white",
-        null
-      ]
-    ],
-    "bench": [
-      {
-        "color": "yellow",
-        "ammo": 9
-      },
-      {
-        "color": "yellow",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 9
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 7
       },
       {
         "color": "blue",
@@ -4808,15 +4755,185 @@ export const pixelArtLevels = [
         "ammo": 5
       },
       {
+        "color": "gray",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 5
+      },
+      {
+        "color": "blue",
+        "ammo": 6
+      }
+    ]
+  },
+  {
+    "id": "menorah",
+    "name": "Menorah",
+    "description": "A nine-branched candelabrum aglow with steady festival flames.",
+    "layout": [
+      [
+        null,
+        null,
+        null,
+        "yellow",
+        "blue",
+        "yellow",
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        "yellow",
+        "blue",
+        "yellow",
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        "yellow",
+        null,
+        "yellow",
+        "blue",
+        "yellow",
+        null,
+        "yellow",
+        null,
+        null
+      ],
+      [
+        null,
+        "yellow",
+        null,
+        "yellow",
+        "blue",
+        "yellow",
+        null,
+        "yellow",
+        null,
+        null
+      ],
+      [
+        "yellow",
+        "blue",
+        "yellow",
+        "blue",
+        "blue",
+        "blue",
+        "yellow",
+        "blue",
+        "yellow",
+        null
+      ],
+      [
+        null,
+        "blue",
+        null,
+        "blue",
+        "blue",
+        "blue",
+        null,
+        "blue",
+        null,
+        null
+      ],
+      [
+        null,
+        "blue",
+        null,
+        "blue",
+        "blue",
+        "blue",
+        null,
+        "blue",
+        null,
+        null
+      ],
+      [
+        null,
+        "blue",
+        null,
+        "blue",
+        "blue",
+        "blue",
+        null,
+        "blue",
+        null,
+        null
+      ],
+      [
+        null,
+        "blue",
+        null,
+        "blue",
+        "blue",
+        "blue",
+        null,
+        "blue",
+        null,
+        null
+      ],
+      [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        null
+      ]
+    ],
+    "bench": [
+      {
+        "color": "yellow",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 5
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
         "color": "white",
         "ammo": 4
+      },
+      {
+        "color": "blue",
+        "ammo": 8
+      },
+      {
+        "color": "yellow",
+        "ammo": 8
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "dolphin",
     "name": "Dolphin",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A playful dolphin leaping gracefully over sparkling aqua waves.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -4917,11 +5034,11 @@ export const pixelArtLevels = [
       [
         null,
         null,
+        "teal",
+        "teal",
         "blue",
-        "blue",
-        "blue",
-        "blue",
-        "blue",
+        "teal",
+        "teal",
         null,
         null,
         null
@@ -4931,8 +5048,8 @@ export const pixelArtLevels = [
         null,
         null,
         "blue",
-        "blue",
-        "blue",
+        "teal",
+        "teal",
         "blue",
         "blue",
         null,
@@ -4941,39 +5058,40 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "gray",
+        "ammo": 7
+      },
+      {
         "color": "blue",
         "ammo": 8
       },
       {
         "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 7
+        "ammo": 8
       },
       {
         "color": "gray",
         "ammo": 8
       },
       {
-        "color": "gray",
-        "ammo": 7
-      },
-      {
-        "color": "gray",
-        "ammo": 7
+        "color": "teal",
+        "ammo": 6
       },
       {
         "color": "white",
         "ammo": 5
+      },
+      {
+        "color": "gray",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "igloo",
     "name": "Igloo",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A domed arctic shelter built from neatly stacked ice blocks.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -5086,42 +5204,43 @@ export const pixelArtLevels = [
       },
       {
         "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
         "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
       },
       {
         "color": "gray",
         "ammo": 6
       },
       {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
         "color": "blue",
         "ammo": 4
+      },
+      {
+        "color": "white",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "bee",
     "name": "Bee",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A busy striped bumblebee hovering on crisp translucent wings.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -5225,35 +5344,43 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 6
-      },
-      {
-        "color": "yellow",
-        "ammo": 9
-      },
-      {
-        "color": "yellow",
-        "ammo": 7
-      },
-      {
-        "color": "yellow",
-        "ammo": 6
-      },
-      {
         "color": "black",
         "ammo": 6
+      },
+      {
+        "color": "yellow",
+        "ammo": 7
+      },
+      {
+        "color": "yellow",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 6
+      },
+      {
+        "color": "yellow",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "christmas-tree",
     "name": "Christmas Tree",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "An evergreen decked with crimson baubles and a golden star.",
+    "dailyEligible": true,
+    "powerCells": [
+      {
+        "row": 0,
+        "col": 5,
+        "kind": "burst"
+      }
+    ],
     "layout": [
       [
         null,
@@ -5401,6 +5528,26 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 3
+      },
+      {
         "color": "yellow",
         "ammo": 1
       },
@@ -5409,39 +5556,20 @@ export const pixelArtLevels = [
         "ammo": 8
       },
       {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
         "color": "red",
         "ammo": 6
       },
       {
-        "color": "brown",
-        "ammo": 3
+        "color": "green",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "rocket",
     "name": "Rocket",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A retro spacecraft blasting skyward on twin orange plumes.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -5567,26 +5695,22 @@ export const pixelArtLevels = [
     "bench": [
       {
         "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
         "ammo": 6
       },
       {
-        "color": "red",
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "orange",
         "ammo": 8
       },
       {
@@ -5598,15 +5722,19 @@ export const pixelArtLevels = [
         "ammo": 8
       },
       {
-        "color": "orange",
+        "color": "red",
         "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "bear",
     "name": "Bear",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A cuddly brown bear with round ears and a warm tan muzzle.",
     "layout": [
       [
         null,
@@ -5754,32 +5882,20 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
+        "color": "tan",
         "ammo": 7
       },
       {
         "color": "brown",
-        "ammo": 7
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 8
       },
       {
         "color": "tan",
@@ -5788,21 +5904,34 @@ export const pixelArtLevels = [
       {
         "color": "tan",
         "ammo": 8
-      },
-      {
-        "color": "tan",
-        "ammo": 7
       },
       {
         "color": "black",
         "ammo": 3
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "brown",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "snowman",
     "name": "Snowman",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A jolly snowman bundled up in a carrot nose and crimson scarf.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
@@ -5927,36 +6056,36 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "black",
-        "ammo": 8
-      },
-      {
-        "color": "black",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
         "color": "white",
         "ammo": 6
       },
       {
+        "color": "black",
+        "ammo": 8
+      },
+      {
         "color": "white",
-        "ammo": 6
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
+      },
+      {
+        "color": "black",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 7
       },
       {
         "color": "orange",
         "ammo": 1
+      },
+      {
+        "color": "white",
+        "ammo": 6
       },
       {
         "color": "red",
@@ -5967,7 +6096,7 @@ export const pixelArtLevels = [
   {
     "id": "horse",
     "name": "Horse",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A spirited steed trotting briskly with a flowing dark mane.",
     "layout": [
       [
         null,
@@ -6115,28 +6244,20 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "black",
-        "ammo": 5
+        "color": "brown",
+        "ammo": 7
       },
       {
         "color": "black",
         "ammo": 4
       },
       {
+        "color": "brown",
+        "ammo": 7
+      },
+      {
         "color": "white",
         "ammo": 1
-      },
-      {
-        "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "brown",
-        "ammo": 7
-      },
-      {
-        "color": "brown",
-        "ammo": 7
       },
       {
         "color": "brown",
@@ -6157,13 +6278,27 @@ export const pixelArtLevels = [
       {
         "color": "tan",
         "ammo": 2
+      },
+      {
+        "color": "black",
+        "ammo": 5
+      },
+      {
+        "color": "brown",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "train",
     "name": "Train",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A chugging steam engine lighting the rails with a golden lamp.",
+    "frozenColumns": [
+      {
+        "col": 3,
+        "unlockAtCleared": 14
+      }
+    ],
     "layout": [
       [
         null,
@@ -6280,39 +6415,23 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "gray",
-        "ammo": 6
-      },
-      {
-        "color": "gray",
-        "ammo": 6
-      },
-      {
-        "color": "gray",
-        "ammo": 5
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
-        "color": "red",
-        "ammo": 8
-      },
-      {
         "color": "red",
         "ammo": 7
       },
       {
+        "color": "gray",
+        "ammo": 6
+      },
+      {
         "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "black",
+        "ammo": 8
+      },
+      {
+        "color": "black",
         "ammo": 7
       },
       {
@@ -6320,152 +6439,165 @@ export const pixelArtLevels = [
         "ammo": 1
       },
       {
-        "color": "black",
+        "color": "red",
         "ammo": 8
       },
       {
-        "color": "black",
+        "color": "gray",
+        "ammo": 6
+      },
+      {
+        "color": "red",
+        "ammo": 8
+      },
+      {
+        "color": "gray",
+        "ammo": 5
+      },
+      {
+        "color": "red",
         "ammo": 7
+      },
+      {
+        "color": "red",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "candy-cane",
     "name": "Candy Cane",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A peppermint hook wrapped in bold red and white stripes.",
+    "dailyEligible": true,
     "layout": [
       [
         null,
         null,
-        null,
-        "white",
         "red",
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        "white",
         "red",
         "white",
-        "red",
-        null,
-        null
-      ],
-      [
-        null,
-        "white",
-        "red",
-        null,
-        null,
-        "white",
-        "red",
-        null
-      ],
-      [
-        "white",
-        "red",
-        null,
-        null,
-        null,
-        null,
-        "white",
-        "red"
-      ],
-      [
-        "red",
-        "white",
-        null,
-        null,
-        null,
-        null,
-        "red",
-        "white"
-      ],
-      [
-        null,
-        "red",
-        "white",
-        null,
-        null,
-        "red",
-        "white",
-        null
-      ],
-      [
-        null,
-        null,
-        "red",
-        "white",
-        "red",
         "white",
         null,
         null
       ],
       [
         null,
+        "white",
+        "white",
+        "red",
+        "red",
+        "white",
+        "red",
+        null
+      ],
+      [
+        null,
+        "red",
+        "red",
         null,
         null,
         "red",
+        "red",
+        null
+      ],
+      [
+        null,
+        "white",
         "white",
         null,
         null,
+        "white",
+        "white",
+        null
+      ],
+      [
+        null,
+        "red",
+        "red",
+        null,
+        null,
+        "red",
+        "red",
         null
       ],
       [
         null,
         null,
         null,
+        null,
+        null,
         "white",
-        "red",
-        null,
-        null,
+        "white",
         null
       ],
       [
         null,
         null,
+        null,
+        null,
+        null,
         "red",
-        "white",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        "white",
         "red",
-        "white",
-        "red",
-        null,
-        null,
         null
       ],
       [
         null,
         null,
+        null,
+        null,
+        null,
         "white",
+        "white",
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
         "red",
+        "red",
+        null
+      ],
+      [
         null,
         null,
         null,
+        null,
+        null,
+        "white",
+        "white",
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "red",
+        "red",
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "white",
+        "white",
         null
       ]
     ],
     "bench": [
       {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
+        "color": "red",
         "ammo": 6
       },
       {
-        "color": "white",
+        "color": "red",
         "ammo": 6
       },
       {
@@ -6473,11 +6605,15 @@ export const pixelArtLevels = [
         "ammo": 7
       },
       {
-        "color": "red",
+        "color": "white",
+        "ammo": 5
+      },
+      {
+        "color": "white",
         "ammo": 6
       },
       {
-        "color": "red",
+        "color": "white",
         "ammo": 6
       }
     ]
@@ -6485,16 +6621,16 @@ export const pixelArtLevels = [
   {
     "id": "flamingo",
     "name": "Flamingo",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A stylish wading bird poised gracefully on one slender leg.",
     "layout": [
       [
         null,
         null,
         null,
-        null,
-        null,
         "pink",
         "pink",
+        null,
+        null,
         null,
         null,
         null,
@@ -6502,128 +6638,128 @@ export const pixelArtLevels = [
       ],
       [
         null,
-        null,
-        null,
-        null,
-        "pink",
-        "white",
-        "pink",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        null,
-        "pink",
-        "pink",
-        "white",
-        "pink",
         "black",
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        null,
-        "pink",
         "orange",
         "pink",
         "pink",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
         "black",
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        null,
-        null,
-        "pink",
-        "pink",
-        null,
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        null,
-        "pink",
-        "pink",
-        "pink",
-        null,
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        "pink",
-        "pink",
-        "pink",
-        "pink",
-        "pink",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        "pink",
-        "pink",
-        "pink",
-        "pink",
-        "pink",
-        "pink",
-        "pink",
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        "pink",
-        "pink",
-        "pink",
-        "black",
-        "black",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        null,
-        "pink",
-        "pink",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        null,
-        null,
-        null,
+        "orange",
         "white",
+        "pink",
         null,
         null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        "pink",
+        "pink",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "pink",
+        "pink",
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        "pink",
+        "pink",
+        "pink",
+        "pink",
+        "pink",
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        "pink",
+        "pink",
+        "pink",
+        "pink",
+        "pink",
+        "black",
+        "black",
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        "pink",
+        "pink",
+        "pink",
+        "pink",
+        "black",
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "pink",
+        null,
+        "pink",
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "pink",
+        "pink",
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "pink",
         null,
         null,
         null,
@@ -6634,38 +6770,38 @@ export const pixelArtLevels = [
     "bench": [
       {
         "color": "pink",
-        "ammo": 8
+        "ammo": 7
       },
       {
         "color": "pink",
-        "ammo": 8
-      },
-      {
-        "color": "pink",
-        "ammo": 8
-      },
-      {
-        "color": "pink",
-        "ammo": 8
+        "ammo": 7
       },
       {
         "color": "white",
-        "ammo": 3
+        "ammo": 1
       },
       {
         "color": "black",
-        "ammo": 4
+        "ammo": 5
       },
       {
         "color": "orange",
-        "ammo": 1
+        "ammo": 2
+      },
+      {
+        "color": "pink",
+        "ammo": 7
+      },
+      {
+        "color": "pink",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "ship",
     "name": "Ship",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A tall-masted galleon cutting through choppy blue waters.",
     "layout": [
       [
         null,
@@ -6809,20 +6945,16 @@ export const pixelArtLevels = [
       ]
     ],
     "bench": [
-      {
-        "color": "white",
-        "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 6
-      },
       {
         "color": "red",
         "ammo": 1
       },
       {
         "color": "brown",
+        "ammo": 6
+      },
+      {
+        "color": "blue",
         "ammo": 7
       },
       {
@@ -6831,38 +6963,42 @@ export const pixelArtLevels = [
       },
       {
         "color": "brown",
+        "ammo": 7
+      },
+      {
+        "color": "white",
         "ammo": 6
+      },
+      {
+        "color": "blue",
+        "ammo": 7
       },
       {
         "color": "brown",
         "ammo": 6
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 7
       },
       {
         "color": "blue",
         "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 7
       }
     ]
   },
   {
     "id": "wreath",
     "name": "Wreath",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A circular garland of pine, bright berries, and a golden bow.",
     "layout": [
       [
         null,
@@ -7009,18 +7145,6 @@ export const pixelArtLevels = [
       ]
     ],
     "bench": [
-      {
-        "color": "yellow",
-        "ammo": 6
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
       {
         "color": "green",
         "ammo": 8
@@ -7034,15 +7158,45 @@ export const pixelArtLevels = [
         "ammo": 8
       },
       {
+        "color": "yellow",
+        "ammo": 6
+      },
+      {
         "color": "brown",
         "ammo": 2
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 8
       }
     ]
   },
   {
     "id": "octopus",
     "name": "Octopus",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A mischievous deep-sea cephalopod curling all eight arms.",
+    "dailyEligible": true,
+    "mysteryCells": [
+      {
+        "row": 2,
+        "col": 3
+      },
+      {
+        "row": 2,
+        "col": 6
+      }
+    ],
+    "powerCells": [
+      {
+        "row": 3,
+        "col": 4,
+        "kind": "burst"
+      }
+    ],
     "layout": [
       [
         null,
@@ -7127,8 +7281,8 @@ export const pixelArtLevels = [
         "purple",
         null,
         "purple",
-        "blue",
-        "blue",
+        "teal",
+        "teal",
         "purple",
         null,
         "purple",
@@ -7190,8 +7344,8 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "purple",
-        "ammo": 8
+        "color": "teal",
+        "ammo": 2
       },
       {
         "color": "purple",
@@ -7204,10 +7358,6 @@ export const pixelArtLevels = [
       {
         "color": "purple",
         "ammo": 8
-      },
-      {
-        "color": "purple",
-        "ammo": 7
       },
       {
         "color": "purple",
@@ -7222,15 +7372,19 @@ export const pixelArtLevels = [
         "ammo": 2
       },
       {
-        "color": "blue",
-        "ammo": 2
+        "color": "purple",
+        "ammo": 8
+      },
+      {
+        "color": "purple",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "bridge",
     "name": "Bridge",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "Twin crimson suspension towers arcing over sunlit river water.",
     "layout": [
       [
         null,
@@ -7347,19 +7501,39 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "blue",
+        "ammo": 8
+      },
+      {
+        "color": "gray",
+        "ammo": 8
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
+        "color": "blue",
+        "ammo": 8
+      },
+      {
         "color": "red",
         "ammo": 5
       },
       {
+        "color": "blue",
+        "ammo": 7
+      },
+      {
         "color": "red",
         "ammo": 5
       },
       {
-        "color": "gray",
-        "ammo": 8
-      },
-      {
-        "color": "gray",
+        "color": "blue",
         "ammo": 7
       },
       {
@@ -7367,27 +7541,7 @@ export const pixelArtLevels = [
         "ammo": 7
       },
       {
-        "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 8
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
-        "ammo": 7
-      },
-      {
-        "color": "blue",
+        "color": "gray",
         "ammo": 7
       }
     ]
@@ -7395,7 +7549,7 @@ export const pixelArtLevels = [
   {
     "id": "stocking",
     "name": "Stocking",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A hung fireside sock trimmed with crisp cuff and holly sprig.",
     "layout": [
       [
         null,
@@ -7520,16 +7674,12 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "red",
+        "ammo": 8
+      },
+      {
         "color": "white",
         "ammo": 7
-      },
-      {
-        "color": "white",
-        "ammo": 6
-      },
-      {
-        "color": "white",
-        "ammo": 6
       },
       {
         "color": "green",
@@ -7537,26 +7687,30 @@ export const pixelArtLevels = [
       },
       {
         "color": "red",
-        "ammo": 8
+        "ammo": 7
       },
       {
         "color": "red",
         "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 6
       },
       {
         "color": "red",
         "ammo": 7
       },
       {
-        "color": "red",
-        "ammo": 7
+        "color": "white",
+        "ammo": 6
       }
     ]
   },
   {
     "id": "tower",
     "name": "Tower",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A mystic stone spire capped by a glowing violet wizard roof.",
     "layout": [
       [
         null,
@@ -7681,47 +7835,64 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
-        "color": "purple",
-        "ammo": 7
+        "color": "brown",
+        "ammo": 8
       },
       {
-        "color": "purple",
-        "ammo": 7
+        "color": "gray",
+        "ammo": 8
+      },
+      {
+        "color": "gray",
+        "ammo": 8
+      },
+      {
+        "color": "brown",
+        "ammo": 8
       },
       {
         "color": "purple",
         "ammo": 6
       },
       {
-        "color": "gray",
-        "ammo": 8
+        "color": "purple",
+        "ammo": 7
       },
       {
         "color": "gray",
         "ammo": 8
       },
       {
-        "color": "gray",
-        "ammo": 8
+        "color": "purple",
+        "ammo": 7
       },
       {
         "color": "yellow",
         "ammo": 4
-      },
-      {
-        "color": "brown",
-        "ammo": 8
-      },
-      {
-        "color": "brown",
-        "ammo": 8
       }
     ]
   },
   {
     "id": "dragon",
     "name": "Dragon",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A fierce winged wyrm breathing bright amber-gold fire.",
+    "armoredCells": [
+      {
+        "row": 4,
+        "col": 4,
+        "hp": 2
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "hp": 2
+      },
+      {
+        "row": 5,
+        "col": 5,
+        "hp": 2
+      }
+    ],
     "layout": [
       [
         null,
@@ -7894,59 +8065,59 @@ export const pixelArtLevels = [
     ],
     "bench": [
       {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 7
+      },
+      {
         "color": "black",
+        "ammo": 4
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "red",
         "ammo": 5
       },
       {
         "color": "black",
-        "ammo": 4
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 8
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "green",
-        "ammo": 7
-      },
-      {
-        "color": "red",
-        "ammo": 4
+        "ammo": 5
       },
       {
         "color": "orange",
         "ammo": 5
       },
       {
+        "color": "green",
+        "ammo": 7
+      },
+      {
         "color": "yellow",
         "ammo": 4
+      },
+      {
+        "color": "green",
+        "ammo": 8
+      },
+      {
+        "color": "green",
+        "ammo": 7
       }
     ]
   },
   {
     "id": "star-of-david",
     "name": "Star of David",
-    "description": "Clear the board to reveal the pixel art!",
+    "description": "A luminous six-pointed star shining in crisp blue and gold.",
     "layout": [
       [
         null,
@@ -8106,28 +8277,28 @@ export const pixelArtLevels = [
         "ammo": 6
       },
       {
+        "color": "white",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 8
+      },
+      {
+        "color": "white",
+        "ammo": 8
+      },
+      {
         "color": "blue",
         "ammo": 6
       },
       {
         "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "white",
-        "ammo": 8
-      },
-      {
-        "color": "white",
         "ammo": 7
+      },
+      {
+        "color": "white",
+        "ammo": 8
       }
     ]
   }

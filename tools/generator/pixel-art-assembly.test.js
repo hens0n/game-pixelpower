@@ -56,3 +56,20 @@ test('buildPixelArtLevel produces a kebab-case level id from the subject name', 
   const result = buildPixelArtLevel(subject, layout, 51);
   assert.equal(result.level.id, 'captain-s-parrot');
 });
+
+test('buildPixelArtLevel rejects unsupported colors', () => {
+  const subject = { subject: 'Bad Color', grid: [2, 2] };
+  const layout = [['magenta', null], [null, 'red']];
+  assert.throws(
+    () => buildPixelArtLevel(subject, layout, 51),
+    /unsupported color/i,
+  );
+});
+
+test('buildPixelArtLevel never uses ammo multiplier below 1.0', () => {
+  const subject = { subject: 'Exact', grid: [2, 2] };
+  const layout = [['red', 'blue'], ['teal', 'orange']];
+  const result = buildPixelArtLevel(subject, layout, 100);
+  const totalAmmo = result.level.bench.reduce((s, p) => s + p.ammo, 0);
+  assert.equal(totalAmmo, 4);
+});

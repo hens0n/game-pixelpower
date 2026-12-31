@@ -2,148 +2,30 @@ import Phaser from 'phaser';
 import {
   gameState,
   getHighestUnlockedLevelIndex,
+  getStarsForLevel,
   isLevelCompleted,
+  isSoundMuted,
   markLevelCompleted,
   setSelectedLevelIndex,
+  setSoundMuted,
   syncStoredProgress,
   completeDaily,
 } from '../state/gameState.js';
 import { LEVELS } from '../data/levels.js';
+import { utcDateString } from '../game/daily.js';
 import { computeStars, countWastedPigs } from '../game/scoring.js';
+import {
+  setMutePersistence,
+  unlockAudio,
+  playSfx,
+  isMuted,
+  toggleMuted,
+  suspendAudio,
+} from '../game/audio.js';
+import { getColorTheme, drawColorEmblem } from '../game/colorThemes.js';
 import { track } from '../analytics.js';
 
-const COLOR_THEMES = {
-  red: {
-    label: 'Ruby',
-    cubeTexture: 'cube-red-top',
-    pigTexture: 'pig-red',
-    pigTextureBack: 'pig-red-back',
-    pigTextureLeft: 'pig-red-left',
-    pigTextureRight: 'pig-red-right',
-    accent: 0xed1f23,
-    shadow: 0x7d2534,
-  },
-  yellow: {
-    label: 'Gold',
-    cubeTexture: 'cube-yellow-top',
-    pigTexture: 'pig-yellow',
-    pigTextureBack: 'pig-yellow-back',
-    pigTextureLeft: 'pig-yellow-left',
-    pigTextureRight: 'pig-yellow-right',
-    accent: 0xffaa22,
-    shadow: 0x7f6214,
-  },
-  green: {
-    label: 'Mint',
-    cubeTexture: 'cube-green-top',
-    pigTexture: 'pig-green',
-    pigTextureBack: 'pig-green-back',
-    pigTextureLeft: 'pig-green-left',
-    pigTextureRight: 'pig-green-right',
-    accent: 0x7bc792,
-    shadow: 0x1f6f4a,
-  },
-  blue: {
-    label: 'Sky',
-    cubeTexture: 'cube-blue-top',
-    pigTexture: 'pig-blue',
-    pigTextureBack: 'pig-blue-back',
-    pigTextureLeft: 'pig-blue-left',
-    pigTextureRight: 'pig-blue-right',
-    accent: 0x2899e8,
-    shadow: 0x163d73,
-  },
-  brown: {
-    label: 'Cocoa',
-    cubeTexture: 'cube-brown-top',
-    pigTexture: 'pig-brown',
-    pigTextureBack: 'pig-brown-back',
-    pigTextureLeft: 'pig-brown-left',
-    pigTextureRight: 'pig-brown-right',
-    accent: 0x7a4a24,
-    shadow: 0x3b2113,
-  },
-  pink: {
-    label: 'Blush',
-    cubeTexture: 'cube-pink-top',
-    pigTexture: 'pig-pink',
-    pigTextureBack: 'pig-pink-back',
-    pigTextureLeft: 'pig-pink-left',
-    pigTextureRight: 'pig-pink-right',
-    accent: 0xf099b5,
-    shadow: 0x7d2d57,
-  },
-  white: {
-    label: 'Pearl',
-    cubeTexture: 'cube-white-top',
-    pigTexture: 'pig-white',
-    pigTextureBack: 'pig-white-back',
-    pigTextureLeft: 'pig-white-left',
-    pigTextureRight: 'pig-white-right',
-    accent: 0xd9dde0,
-    shadow: 0x7d8b99,
-  },
-  black: {
-    label: 'Onyx',
-    cubeTexture: 'cube-black-top',
-    pigTexture: 'pig-black',
-    pigTextureBack: 'pig-black-back',
-    pigTextureLeft: 'pig-black-left',
-    pigTextureRight: 'pig-black-right',
-    accent: 0x2d3036,
-    shadow: 0x080b10,
-  },
-  gray: {
-    label: 'Slate',
-    cubeTexture: 'cube-gray-top',
-    pigTexture: 'pig-gray',
-    pigTextureBack: 'pig-gray-back',
-    pigTextureLeft: 'pig-gray-left',
-    pigTextureRight: 'pig-gray-right',
-    accent: 0x898a8e,
-    shadow: 0x47505c,
-  },
-  tan: {
-    label: 'Sand',
-    cubeTexture: 'cube-tan-top',
-    pigTexture: 'pig-tan',
-    pigTextureBack: 'pig-tan-back',
-    pigTextureLeft: 'pig-tan-left',
-    pigTextureRight: 'pig-tan-right',
-    accent: 0xdcbc90,
-    shadow: 0x7b6541,
-  },
-  orange: {
-    label: 'Amber',
-    cubeTexture: 'cube-orange-top',
-    pigTexture: 'pig-orange',
-    pigTextureBack: 'pig-orange-back',
-    pigTextureLeft: 'pig-orange-left',
-    pigTextureRight: 'pig-orange-right',
-    accent: 0xf3801e,
-    shadow: 0x7f4a14,
-  },
-  purple: {
-    label: 'Violet',
-    cubeTexture: 'cube-purple-top',
-    pigTexture: 'pig-purple',
-    pigTextureBack: 'pig-purple-back',
-    pigTextureLeft: 'pig-purple-left',
-    pigTextureRight: 'pig-purple-right',
-    accent: 0xad28e5,
-    shadow: 0x4a2d8a,
-  },
-  teal: {
-    label: 'Teal',
-    cubeTexture: 'cube-teal-top',
-    pigTexture: 'pig-teal',
-    pigTextureBack: 'pig-teal-back',
-    pigTextureLeft: 'pig-teal-left',
-    pigTextureRight: 'pig-teal-right',
-    accent: 0x27e2c9,
-    shadow: 0x0d5b59,
-  },
-};
+setMutePersistence(isSoundMuted, setSoundMuted);
 
 const CLEARED_PIXEL_FILL = 0x0d1830;
 const CLEARED_PIXEL_STROKE = 0x2d4d73;
@@ -151,71 +33,147 @@ const CLEARED_PIXEL_GLOW = 0x13253f;
 
 const BOARD_AREA = {
   centerX: 540,
-  centerY: 620,
-  width: 600,
-  height: 720,
+  centerY: 660,
+  width: 620,
+  height: 660,
 };
 
 const BENCH_COLUMNS = 5;
 const BENCH_VISIBLE_DEPTH = 5;
 const MAX_CELL_SIZE = 120;
+const QUEUE_VISIBLE_SLOTS = 5;
+const MIN_SPAWN_SPACING = 0.085;
+const TARGET_CONVEYOR_PX_PER_SEC = 290;
+const CONVEYOR_CHEVRON_COUNT = 24;
+const COMBO_RESET_MS = 1100;
+
+function formatElapsedTime(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function getEmblemContrastColor(color) {
+  if (color === 'white' || color === 'tan' || color === 'yellow' || color === 'pink' || color === 'teal') {
+    return 0x122238;
+  }
+  return 0xffffff;
+}
 
 export class GameScene extends Phaser.Scene {
   constructor() {
     super('GameScene');
     this.state = null;
+    this.stateGeneration = 0;
     this.boardLookup = [];
+    this.boardSpriteMap = new Map();
     this.levelConfig = null;
     this.currentLevelIndex = 0;
     this.undoStack = [];
     this.selectedPig = { source: 'bench', index: 0 };
+    this.hoveredPigColor = null;
     this.activeProjectiles = [];
     this.boardSprites = [];
     this.benchColumns = [];
     this.queueSprites = [];
     this.conveyorSprites = [];
-    this.conveyorMarkers = [];
+    this.conveyorChevrons = [];
+    this.conveyorScrollOffset = 0;
     this.lastStatus = '';
     this.levelContainers = [];
-    this.audioContext = null;
-    this.masterGain = null;
     this.isSceneTransitioning = false;
     this.currentMode = 'campaign';
     this.pendingMode = null;
     this.pendingDailyDate = null;
     this.levelStartMs = 0;
+    this.lastTimerSecond = -1;
     this.undosUsed = 0;
     this.lastWinStats = null;
+    this.levelHasPowerCells = false;
+    this.usedPowerBlast = false;
+    this.powerBlastClearedCount = 0;
+    this.popCombo = 0;
+    this.lastPopMs = 0;
+    this.deadlockCheckTimer = 0;
+    this.isDeadlocked = false;
+    this.highlightGraphics = null;
+    this.boundKeyHandlers = [];
+    this.activeTimers = [];
+    this.confettiEmitters = [];
+    this.pathSegmentLengths = [];
+    this.pathPerimeter = 1;
+    this.shotCooldownMs = 150;
+    this.blockedCooldownMs = 100;
+    this.travelMs = 5200;
+    this.nextPigUid = 0;
   }
 
   create(data = {}) {
-    this.events.on(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown, this);
+    this.isSceneTransitioning = false;
+    this.input.enabled = true;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown, this);
+
     gameState.currentScene = 'GameScene';
     gameState.progress = 'Milestone 3 level progression';
 
+    this.ensureFxTextures();
     this.cameras.main.setBackgroundColor('#0d1830');
     this.drawBackdrop();
+    this.createTopBar();
     this.createFrame();
     this.createControls();
     this.createQueue();
     this.createBench();
+    this.createDeadlockBanner();
     this.createOverlay();
     this.createLevelIntro();
     this.registerInput();
     this.registerAudioUnlock();
 
+    const isDaily = data.mode === 'daily';
+    const maxIndex = isDaily
+      ? LEVELS.length - 1
+      : getHighestUnlockedLevelIndex(LEVELS.length);
     const requestedLevel = Phaser.Math.Clamp(
       data.levelIndex ?? gameState.selectedLevelIndex ?? 0,
       0,
-      data.mode === 'daily' ? LEVELS.length - 1 : getHighestUnlockedLevelIndex(LEVELS.length),
+      maxIndex,
     );
-    setSelectedLevelIndex(requestedLevel, LEVELS.length);
-    this.pendingMode = data.mode === 'daily' ? 'daily' : 'campaign';
-    this.pendingDailyDate = data.dailyDate ?? null;
-    const intro = this.pendingMode === 'daily'
-      ? `DAILY ${this.pendingDailyDate ?? ''} — Level ${requestedLevel + 1} ready.`
-      : `Level ${requestedLevel + 1} ready. Click a pig stack to launch from the lower dock.`;
+
+    if (!isDaily) {
+      setSelectedLevelIndex(requestedLevel, LEVELS.length);
+    }
+
+    this.pendingMode = isDaily ? 'daily' : 'campaign';
+    this.pendingDailyDate = isDaily ? (data.dailyDate || utcDateString(Date.now())) : null;
+
+    const intro = isDaily
+      ? `DAILY ${this.pendingDailyDate ?? ''} — Tap a pig to launch.`
+      : `Level ${requestedLevel + 1} ready. Tap a pig to launch.`;
     this.loadLevel(requestedLevel, intro);
+  }
+
+  ensureFxTextures() {
+    if (!this.textures.exists('fx-confetti-sq')) {
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      g.fillStyle(0xffffff, 1);
+      g.fillRoundedRect(0, 0, 14, 14, 3);
+      g.generateTexture('fx-confetti-sq', 14, 14);
+      g.destroy();
+    }
+    if (!this.textures.exists('fx-confetti-dia')) {
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      g.fillStyle(0xffffff, 1);
+      g.fillPoints([
+        { x: 8, y: 0 },
+        { x: 16, y: 8 },
+        { x: 8, y: 16 },
+        { x: 0, y: 8 },
+      ], true);
+      g.generateTexture('fx-confetti-dia', 16, 16);
+      g.destroy();
+    }
   }
 
   drawBackdrop() {
@@ -225,216 +183,500 @@ export class GameScene extends Phaser.Scene {
     this.add.circle(136, 142, 188, 0x214684, 0.55);
     this.add.circle(955, 260, 244, 0x2d66b3, 0.25);
     this.add.circle(874, 1540, 264, 0x0d4e72, 0.2);
-    this.add.rectangle(width * 0.5, height * 0.76, width, height * 0.52, 0x081221, 0.95);
-    this.add.rectangle(width * 0.5, 1670, width, 360, 0x0a1323, 1);
+    this.add.rectangle(width * 0.5, height * 0.77, width, height * 0.5, 0x081221, 0.95);
+    this.add.rectangle(width * 0.5, 1680, width, 360, 0x0a1323, 1);
 
     for (let i = 0; i < 18; i += 1) {
       const x = 80 + i * 55;
       const y = 88 + (i % 4) * 18;
-      this.add.circle(x, y, 2 + (i % 3), 0xffffff, 0.18);
+      this.add.circle(x, y, 2 + (i % 3), 0xffffff, 0.16);
     }
   }
 
+  createHudPillButton(x, y, width, height, fill, label, onPress, fontSize = '24px') {
+    const container = this.add.container(x, y).setDepth(500);
+    const shadow = this.add.rectangle(0, 5, width, height, 0x040d1a, 0.42)
+      .setStrokeStyle(0, 0, 0);
+    const bg = this.add.rectangle(0, 0, width, height, fill, 1)
+      .setStrokeStyle(3, 0xffffff, 0.34);
+    const shine = this.add.rectangle(0, -height * 0.24, width - 16, Math.max(10, height * 0.24), 0xffffff, 0.14);
+    const text = this.add.text(0, 0, label, {
+      fontFamily: 'Trebuchet MS',
+      fontSize,
+      color: '#ffffff',
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+    const hit = this.add.zone(0, 0, width, height).setInteractive({ useHandCursor: true });
+
+    let enabled = true;
+    hit.on('pointerdown', () => {
+      if (!enabled) return;
+      this.tweens.add({
+        targets: container,
+        scale: 0.94,
+        duration: 60,
+        yoyo: true,
+        ease: 'Quad.Out',
+      });
+      onPress();
+    });
+    hit.on('pointerover', () => {
+      if (!enabled) return;
+      bg.setStrokeStyle(3, 0xffffff, 0.65);
+    });
+    hit.on('pointerout', () => {
+      bg.setStrokeStyle(3, 0xffffff, 0.34);
+    });
+
+    container.add([shadow, bg, shine, text, hit]);
+    return {
+      container,
+      bg,
+      text,
+      hit,
+      setEnabled(next) {
+        enabled = Boolean(next);
+        container.setAlpha(enabled ? 1 : 0.45);
+        hit.input.enabled = enabled;
+      },
+      setLabel(nextLabel) {
+        text.setText(nextLabel);
+      },
+      setFill(nextFill) {
+        bg.setFillStyle(nextFill, 1);
+      },
+    };
+  }
+
+  createTopBar() {
+    const barY = 48;
+    const btnW = 220;
+    const btnH = 64;
+    const centers = [180, 420, 660, 900];
+
+    this.menuBtn = this.createHudPillButton(
+      centers[0],
+      barY,
+      btnW,
+      btnH,
+      0x274c82,
+      '← MENU',
+      () => {
+        if (this.state?.phase === 'playing') {
+          track('level_abandon', {
+            levelIndex: this.currentLevelIndex,
+            mode: this.currentMode,
+            destroyedCount: this.state.destroyedCount,
+            totalCubes: this.state.totalCubes,
+            durationMs: Math.round(performance.now() - this.levelStartMs),
+          });
+        }
+        this.transitionToMenu();
+      },
+      '23px',
+    );
+
+    this.undoBtn = this.createHudPillButton(
+      centers[1],
+      barY,
+      btnW,
+      btnH,
+      0x3462a3,
+      '↶ UNDO',
+      () => this.undoMove(),
+      '23px',
+    );
+
+    this.restartBtn = this.createHudPillButton(
+      centers[2],
+      barY,
+      btnW,
+      btnH,
+      0xc45e2e,
+      '↻ RESET',
+      () => {
+        track('level_restart', {
+          levelIndex: this.currentLevelIndex,
+          mode: this.currentMode,
+          destroyedCount: this.state?.destroyedCount ?? 0,
+        });
+        this.transitionToRestart();
+      },
+      '23px',
+    );
+
+    this.sfxBtn = this.createHudPillButton(
+      centers[3],
+      barY,
+      btnW,
+      btnH,
+      isMuted() ? 0x4b5769 : 0x1e8f75,
+      isMuted() ? '♪ OFF' : '♪ ON',
+      () => {
+        const nextMuted = toggleMuted();
+        this.syncSfxButton();
+        track('sound_toggle', { muted: nextMuted });
+      },
+      '23px',
+    );
+  }
+
+  syncSfxButton() {
+    if (!this.sfxBtn) return;
+    const muted = isMuted();
+    this.sfxBtn.setLabel(muted ? '♪ OFF' : '♪ ON');
+    this.sfxBtn.setFill(muted ? 0x4b5769 : 0x1e8f75);
+  }
+
   createFrame() {
-    this.add.text(540, 52, 'PIXEL POWER', {
+    this.levelText = this.add.text(540, 118, '', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '54px',
-      color: '#f6fbff',
-      fontStyle: 'bold',
-    }).setOrigin(0.5);
-
-    this.levelText = this.add.text(540, 100, '', {
-      fontFamily: 'Trebuchet MS',
-      fontSize: '28px',
+      fontSize: '30px',
       color: '#fff0c1',
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    this.statusText = this.add.text(540, 144, '', {
+    this.metricsPillBg = this.add.rectangle(540, 160, 960, 38, 0x10284c, 0.85)
+      .setStrokeStyle(2, 0x7eceff, 0.28);
+
+    this.metricsText = this.add.text(540, 160, '', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '24px',
-      color: '#d5e9ff',
+      fontSize: '20px',
+      color: '#e8f4ff',
+      fontStyle: 'bold',
       align: 'center',
-      wordWrap: { width: 900 },
     }).setOrigin(0.5);
 
-    this.metricsText = this.add.text(540, 190, '', {
+    this.statusText = this.add.text(540, 202, '', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '22px',
-      color: '#fff0c1',
+      fontSize: '21px',
+      color: '#c8e4ff',
+      align: 'center',
+      wordWrap: { width: 960 },
+    }).setOrigin(0.5);
+  }
+
+  createControls() {
+    this.hintText = this.add.text(540, 1080, 'Tap a pig to launch • Hover to highlight matching edges', {
+      fontFamily: 'Trebuchet MS',
+      fontSize: '20px',
+      color: '#a9ccf5',
       align: 'center',
       wordWrap: { width: 940 },
     }).setOrigin(0.5);
   }
 
-  createControls() {
-    this.add.text(540, 1110, 'Click a bench or queue pig to select it, then click it again to launch. Enter or U undoes.', {
-      fontFamily: 'Trebuchet MS',
-      fontSize: '20px',
-      color: '#d4e8ff',
-      align: 'center',
-      wordWrap: { width: 920 },
-    }).setOrigin(0.5);
-  }
-
   createQueue() {
-    const queueY = 1198;
-    this.add.rectangle(540, queueY, 904, 118, 0xcfe7ff, 0.2).setStrokeStyle(2, 0xffffff, 0.08);
-    this.createPanel(540, queueY, 938, 148, { tint: 0xf7fbff });
-    this.add.text(124, 1142, 'RETURN QUEUE', {
+    const queueY = 1216;
+    const panelHeight = 124;
+
+    this.queueLabel = this.add.text(88, 1134, 'RETURN QUEUE', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '28px',
-      color: '#173258',
+      fontSize: '22px',
+      color: '#d6eaff',
       fontStyle: 'bold',
     }).setOrigin(0, 0.5);
 
-    for (let i = 0; i < 5; i += 1) {
+    this.queueOverflowText = this.add.text(992, 1134, '', {
+      fontFamily: 'Trebuchet MS',
+      fontSize: '20px',
+      color: '#ffcf7b',
+      fontStyle: 'bold',
+    }).setOrigin(1, 0.5).setVisible(false);
+
+    this.add.rectangle(540, queueY, 926, panelHeight - 16, 0xcfe7ff, 0.16).setStrokeStyle(2, 0xffffff, 0.08);
+    this.createPanel(540, queueY, 960, panelHeight, { tint: 0xf7fbff });
+
+    for (let i = 0; i < QUEUE_VISIBLE_SLOTS; i += 1) {
       const x = 220 + i * 160;
-      const chrome = this.add.image(x, queueY, 'ui-queue-tray-trimmed').setDisplaySize(134, 92).setAlpha(0.96);
-      const tray = this.add.rectangle(x, queueY, 134, 92, 0x143157, 0.12).setStrokeStyle(3, 0x2b6295, 0.24);
-      const pig = this.add.image(x - 22, queueY - 4, 'pig-red').setDisplaySize(76, 76).setVisible(false);
-      const ammo = this.add.text(x + 26, queueY + 2, '', {
+      const chrome = this.add.image(x, queueY, 'ui-queue-tray-trimmed').setDisplaySize(134, 90).setAlpha(0.96);
+      const tray = this.add.rectangle(x, queueY, 134, 90, 0x143157, 0.12).setStrokeStyle(3, 0x2b6295, 0.24);
+      const pig = this.add.image(x - 22, queueY - 2, 'pig-red').setDisplaySize(72, 72).setVisible(false);
+      const badge = this.add.graphics().setDepth(20);
+      const ammo = this.add.text(x + 28, queueY + 2, '', {
         fontFamily: 'Trebuchet MS',
-        fontSize: '24px',
+        fontSize: '23px',
         color: '#31548b',
         fontStyle: 'bold',
       }).setOrigin(0.5).setVisible(false);
-      tray.setInteractive({ useHandCursor: true });
-      pig.setInteractive({ useHandCursor: true });
-      tray.on('pointerdown', () => this.handleQueueSlotSelection(i));
-      pig.on('pointerdown', () => this.handleQueueSlotSelection(i));
-      this.queueSprites.push({ chrome, tray, pig, ammo });
+
+      const hit = this.add.zone(x, queueY, 134, 90).setInteractive({ useHandCursor: true });
+      hit.on('pointerdown', () => this.handleQueueSlotSelection(i));
+      hit.on('pointerover', () => this.setHoveredPig('queue', i));
+      hit.on('pointerout', () => this.clearHoveredPig('queue', i));
+
+      this.queueSprites.push({ chrome, tray, pig, badge, ammo, hit, x, y: queueY });
     }
+
+    this.queueOverflowBadge = this.add.container(960, queueY - 38).setDepth(45).setVisible(false);
+    const badgePill = this.add.rectangle(0, 0, 62, 34, 0xff8747, 1).setStrokeStyle(3, 0xffffff, 0.9);
+    const badgeText = this.add.text(0, 0, '+0', {
+      fontFamily: 'Trebuchet MS',
+      fontSize: '20px',
+      color: '#ffffff',
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+    this.queueOverflowBadge.add([badgePill, badgeText]);
+    this.queueOverflowBadgeText = badgeText;
   }
 
   createBench() {
-    const benchY = 1492;
-    const benchPanelHeight = 404;
-    const columnHeight = 332;
-    const slotSpacing = 66;
-    const firstSlotOffset = -132;
+    const benchY = 1546;
+    const benchPanelHeight = 416;
+    const columnHeight = 356;
+    const slotSpacing = 68;
+    const firstSlotOffset = -136;
 
-    this.add.rectangle(540, benchY, 936, benchPanelHeight - 34, 0xcfe7ff, 0.18).setStrokeStyle(2, 0xffffff, 0.08);
-    this.createPanel(540, benchY, 972, benchPanelHeight, { tint: 0xf1fbff });
-    this.add.text(126, 1288, 'BENCH', {
+    this.benchLabel = this.add.text(88, 1314, 'BENCH', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '30px',
-      color: '#173258',
+      fontSize: '22px',
+      color: '#d6eaff',
       fontStyle: 'bold',
     }).setOrigin(0, 0.5);
 
+    this.benchHintText = this.add.text(992, 1314, 'Front pig launches first', {
+      fontFamily: 'Trebuchet MS',
+      fontSize: '18px',
+      color: '#9ec4f0',
+    }).setOrigin(1, 0.5);
+
+    this.add.rectangle(540, benchY, 944, benchPanelHeight - 28, 0xcfe7ff, 0.16).setStrokeStyle(2, 0xffffff, 0.08);
+    this.createPanel(540, benchY, 976, benchPanelHeight, { tint: 0xf1fbff });
+
     for (let i = 0; i < BENCH_COLUMNS; i += 1) {
       const x = 220 + i * 160;
-      const chrome = this.add.image(x, benchY, 'ui-bench-column-trimmed')
+      const columnContainer = this.add.container(x, benchY).setDepth(10);
+      const chrome = this.add.image(0, 0, 'ui-bench-column-trimmed')
         .setDisplaySize(134, columnHeight)
         .setAlpha(0.98);
-      const column = this.add.rectangle(x, benchY, 134, columnHeight, 0x173258, 0.14).setStrokeStyle(4, 0x285890, 0.32);
+      const column = this.add.rectangle(0, 0, 134, columnHeight, 0x173258, 0.14).setStrokeStyle(4, 0x285890, 0.32);
       const slots = [];
-      const overflow = this.add.text(x, benchY + 160, '', {
+      const overflow = this.add.text(0, columnHeight * 0.5 - 14, '', {
         fontFamily: 'Trebuchet MS',
-        fontSize: '18px',
+        fontSize: '17px',
         color: '#31548b',
         fontStyle: 'bold',
       }).setOrigin(0.5).setVisible(false);
 
+      columnContainer.add([chrome, column]);
+
       for (let depth = 0; depth < BENCH_VISIBLE_DEPTH; depth += 1) {
-        const slotY = benchY + firstSlotOffset + depth * slotSpacing;
-        const pad = this.add.rectangle(x, slotY, 116, 50, 0xffffff, depth === 0 ? 0.07 : 0.04);
-        const pig = this.add.image(x - 18, slotY - 1, 'pig-red').setDisplaySize(depth === 0 ? 66 : 60, depth === 0 ? 66 : 60).setVisible(false);
-        const ammo = this.add.text(x + 28, slotY + 2, '', {
+        const slotY = firstSlotOffset + depth * slotSpacing;
+        const pad = this.add.rectangle(0, slotY, 116, 52, 0xffffff, depth === 0 ? 0.07 : 0.04);
+        const pig = this.add.image(-18, slotY - 1, 'pig-red').setDisplaySize(depth === 0 ? 64 : 58, depth === 0 ? 64 : 58).setVisible(false);
+        const badge = this.add.graphics();
+        const ammo = this.add.text(28, slotY + 2, '', {
           fontFamily: 'Trebuchet MS',
-          fontSize: '18px',
-          color: '#31548b',
+          fontSize: '20px',
+          color: '#0c2344',
           fontStyle: 'bold',
+          stroke: '#f0f8ff',
+          strokeThickness: 3,
         }).setOrigin(0.5).setVisible(false);
-        slots.push({ pad, pig, ammo });
+        columnContainer.add([pad, pig, badge, ammo]);
+        slots.push({ pad, pig, badge, ammo, slotY });
       }
 
-      column.setInteractive({ useHandCursor: true });
-      column.on('pointerdown', () => this.handleBenchSlotSelection(i));
-      slots.forEach((slot) => {
-        slot.pig.setInteractive({ useHandCursor: true });
-        slot.pig.on('pointerdown', () => this.handleBenchSlotSelection(i));
-      });
+      const frostOverlay = this.add.rectangle(0, 0, 136, columnHeight, 0x76d6ff, 0.42)
+        .setStrokeStyle(4, 0xcff6ff, 0.92)
+        .setVisible(false);
+      const frostLines = this.add.graphics().setVisible(false);
+      frostLines.lineStyle(2, 0xffffff, 0.55);
+      frostLines.beginPath();
+      frostLines.moveTo(-48, -110);
+      frostLines.lineTo(-10, -68);
+      frostLines.moveTo(42, -90);
+      frostLines.lineTo(12, -30);
+      frostLines.moveTo(-36, 40);
+      frostLines.lineTo(30, 110);
+      frostLines.strokePath();
+      const lockIcon = this.add.text(0, -24, '🔒', {
+        fontFamily: 'Trebuchet MS',
+        fontSize: '42px',
+        color: '#ffffff',
+      }).setOrigin(0.5).setVisible(false);
+      const lockBadgeBg = this.add.rectangle(0, 32, 108, 36, 0x0c3d61, 0.92)
+        .setStrokeStyle(2, 0xb8f0ff, 0.95)
+        .setVisible(false);
+      const lockText = this.add.text(0, 32, '', {
+        fontFamily: 'Trebuchet MS',
+        fontSize: '18px',
+        color: '#e6fbff',
+        fontStyle: 'bold',
+      }).setOrigin(0.5).setVisible(false);
 
-      this.benchColumns.push({ chrome, column, slots, overflow });
+      const hit = this.add.zone(0, 0, 136, columnHeight).setInteractive({ useHandCursor: true });
+      hit.on('pointerdown', () => this.handleBenchSlotSelection(i));
+      hit.on('pointerover', () => this.setHoveredPig('bench', i));
+      hit.on('pointerout', () => this.clearHoveredPig('bench', i));
+
+      columnContainer.add([overflow, frostOverlay, frostLines, lockIcon, lockBadgeBg, lockText, hit]);
+
+      this.benchColumns.push({
+        container: columnContainer,
+        baseX: x,
+        chrome,
+        column,
+        slots,
+        overflow,
+        frostOverlay,
+        frostLines,
+        lockIcon,
+        lockBadgeBg,
+        lockText,
+      });
     }
   }
 
-  createButton(x, y, width, height, fill, label) {
-    const shadow = this.add.rectangle(x, y + 10, width, height, 0x05111f, 0.28).setStrokeStyle(0, 0, 0);
-    const rect = this.add.rectangle(x, y, width, height, fill, 1).setStrokeStyle(5, 0xffffff, 0.34);
-    const shine = this.add.rectangle(x, y - 20, width - 22, 20, 0xffffff, 0.14);
+  createDeadlockBanner() {
+    this.deadlockBanner = this.add.container(540, 1814).setDepth(1500).setVisible(false);
+    const bg = this.add.rectangle(0, 0, 820, 56, 0x5c3408, 0.94)
+      .setStrokeStyle(3, 0xffbe55, 0.92);
+    const text = this.add.text(0, 0, '⚠ No exposed matches — try Undo or Restart', {
+      fontFamily: 'Trebuchet MS',
+      fontSize: '23px',
+      color: '#ffe5b0',
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+    this.deadlockBanner.add([bg, text]);
+  }
+
+  createButton(x, y, width, height, fill, label, fontSize = '26px') {
+    const shadow = this.add.rectangle(x, y + 8, width, height, 0x05111f, 0.28).setStrokeStyle(0, 0, 0);
+    const rect = this.add.rectangle(x, y, width, height, fill, 1).setStrokeStyle(4, 0xffffff, 0.36);
+    const shine = this.add.rectangle(x, y - height * 0.22, width - 20, Math.max(12, height * 0.22), 0xffffff, 0.14);
     const text = this.add.text(x, y, label, {
       fontFamily: 'Trebuchet MS',
-      fontSize: '30px',
+      fontSize,
       color: '#ffffff',
       fontStyle: 'bold',
     }).setOrigin(0.5);
     const zone = this.add.zone(x, y, width, height).setInteractive({ useHandCursor: true });
-    rect.setInteractive({ useHandCursor: true });
-    text.setInteractive({ useHandCursor: true });
     return { shadow, rect, shine, text, zone };
   }
 
   createOverlay() {
     this.overlay = this.add.container(0, 0).setVisible(false).setDepth(2000);
     const dim = this.add.rectangle(540, 960, 1080, 1920, 0x071221, 0.74);
-    const panelShadow = this.createPanel(550, 972, 760, 420, { tint: 0x061120, alpha: 0.35 });
-    const panel = this.createPanel(540, 960, 760, 420, { tint: 0xf8fdff });
-    const title = this.add.text(540, 862, '', {
+    const panelShadow = this.createPanel(550, 972, 790, 500, { tint: 0x061120, alpha: 0.38 });
+    const panel = this.createPanel(540, 960, 790, 500, { tint: 0xf8fdff });
+
+    const badgeBg = this.add.rectangle(540, 744, 224, 42, 0xff9f1c, 1)
+      .setStrokeStyle(3, 0xffffff, 0.9)
+      .setVisible(false);
+    const badgeText = this.add.text(540, 744, 'NEW BEST!', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '64px',
+      fontSize: '21px',
+      color: '#ffffff',
+      fontStyle: 'bold',
+    }).setOrigin(0.5).setVisible(false);
+
+    const starStyle = { fontFamily: 'Trebuchet MS', fontSize: '68px', color: '#f2b705', fontStyle: 'bold' };
+    const star1 = this.add.text(448, 822, '☆', starStyle).setOrigin(0.5);
+    const star2 = this.add.text(540, 814, '☆', starStyle).setOrigin(0.5);
+    const star3 = this.add.text(632, 822, '☆', starStyle).setOrigin(0.5);
+
+    const title = this.add.text(540, 896, '', {
+      fontFamily: 'Trebuchet MS',
+      fontSize: '58px',
       color: '#16325c',
       fontStyle: 'bold',
     }).setOrigin(0.5);
-    const starStyle = { fontFamily: 'Trebuchet MS', fontSize: '60px', color: '#e6c85a', fontStyle: 'bold' };
-    const star1 = this.add.text(460, 790, '☆', starStyle).setOrigin(0.5);
-    const star2 = this.add.text(540, 790, '☆', starStyle).setOrigin(0.5);
-    const star3 = this.add.text(620, 790, '☆', starStyle).setOrigin(0.5);
-    const wastedText = this.add.text(540, 920, '', {
+
+    const statsLine = this.add.text(540, 954, '', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '22px',
+      fontSize: '23px',
       color: '#4d6b94',
+      fontStyle: 'bold',
       align: 'center',
     }).setOrigin(0.5);
-    const body = this.add.text(540, 964, '', {
+
+    const streakBadgeBg = this.add.rectangle(540, 996, 540, 40, 0x164273, 0.14)
+      .setStrokeStyle(2, 0x2899e8, 0.4)
+      .setVisible(false);
+    const streakBadgeText = this.add.text(540, 996, '', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '28px',
+      fontSize: '21px',
+      color: '#155084',
+      fontStyle: 'bold',
+    }).setOrigin(0.5).setVisible(false);
+
+    const body = this.add.text(540, 1044, '', {
+      fontFamily: 'Trebuchet MS',
+      fontSize: '25px',
       color: '#31548b',
       align: 'center',
-      wordWrap: { width: 610 },
+      wordWrap: { width: 650 },
     }).setOrigin(0.5);
-    const replay = this.createButton(410, 1088, 220, 86, 0xff8747, 'PLAY AGAIN');
-    const menu = this.createButton(670, 1088, 220, 86, 0x4d92ff, 'MENU');
 
-    [replay.zone, replay.rect, replay.text].forEach((target) => {
-      target.on('pointerdown', () => this.handlePrimaryOverlayAction());
-    });
-    [menu.zone, menu.rect, menu.text].forEach((target) => {
-      target.on('pointerdown', () => this.transitionToMenu());
-    });
+    const primary = this.createButton(365, 1132, 232, 82, 0xff8747, 'PLAY AGAIN', '25px');
+    const undoBtn = this.createButton(540, 1132, 210, 82, 0x3462a3, 'UNDO LAST', '23px');
+    const menu = this.createButton(715, 1132, 232, 82, 0x4d92ff, 'MENU', '25px');
+
+    primary.zone.on('pointerdown', () => this.handlePrimaryOverlayAction());
+    undoBtn.zone.on('pointerdown', () => this.undoFromLose());
+    menu.zone.on('pointerdown', () => this.transitionToMenu());
 
     this.overlayStars = [star1, star2, star3];
-    this.overlayWastedText = wastedText;
-
-    this.overlay.add([
-      dim, panelShadow, panel, title,
-      star1, star2, star3, wastedText,
-      body,
-      replay.shadow, replay.rect, replay.shine, replay.text, replay.zone,
-      menu.shadow, menu.rect, menu.shine, menu.text, menu.zone,
-    ]);
+    this.overlayStatsLine = statsLine;
+    this.overlayNewBestBg = badgeBg;
+    this.overlayNewBestText = badgeText;
+    this.overlayStreakBg = streakBadgeBg;
+    this.overlayStreakText = streakBadgeText;
     this.overlayTitle = title;
     this.overlayBody = body;
-    this.overlayPrimaryButton = replay;
+    this.overlayPrimaryButton = primary;
+    this.overlayUndoButton = undoBtn;
+    this.overlayMenuButton = menu;
+
+    this.overlay.add([
+      dim, panelShadow, panel,
+      badgeBg, badgeText,
+      star1, star2, star3,
+      title, statsLine,
+      streakBadgeBg, streakBadgeText,
+      body,
+      primary.shadow, primary.rect, primary.shine, primary.text, primary.zone,
+      undoBtn.shadow, undoBtn.rect, undoBtn.shine, undoBtn.text, undoBtn.zone,
+      menu.shadow, menu.rect, menu.shine, menu.text, menu.zone,
+    ]);
+  }
+
+  layoutOverlayButtons(showUndo) {
+    const moveBtn = (btn, x, width) => {
+      btn.shadow.setPosition(x, 1140).setSize(width, 82);
+      btn.rect.setPosition(x, 1132).setSize(width, 82);
+      btn.shine.setPosition(x, 1114).setSize(width - 20, 18);
+      btn.text.setPosition(x, 1132);
+      btn.zone.setPosition(x, 1132).setSize(width, 82);
+    };
+
+    const setBtnVisible = (btn, visible) => {
+      btn.shadow.setVisible(visible);
+      btn.rect.setVisible(visible);
+      btn.shine.setVisible(visible);
+      btn.text.setVisible(visible);
+      btn.zone.setVisible(visible);
+      btn.zone.input.enabled = visible;
+    };
+
+    if (showUndo) {
+      moveBtn(this.overlayPrimaryButton, 308, 210);
+      moveBtn(this.overlayUndoButton, 540, 210);
+      moveBtn(this.overlayMenuButton, 772, 210);
+      setBtnVisible(this.overlayUndoButton, true);
+    } else {
+      moveBtn(this.overlayPrimaryButton, 408, 236);
+      moveBtn(this.overlayMenuButton, 672, 236);
+      setBtnVisible(this.overlayUndoButton, false);
+    }
   }
 
   createLevelIntro() {
     this.levelIntro = this.add.container(0, 0).setDepth(1800).setVisible(false).setAlpha(0);
-    const dim = this.add.rectangle(540, 292, 700, 148, 0x071221, 0.28);
-    const panel = this.createPanel(540, 286, 672, 132, { tint: 0xf8fdff, alpha: 0.98 });
-    const eyebrow = this.add.text(540, 246, 'NEXT BOARD', {
+    const dim = this.add.rectangle(540, 294, 720, 152, 0x071221, 0.32);
+    const panel = this.createPanel(540, 286, 690, 138, { tint: 0xf8fdff, alpha: 0.98 });
+    const eyebrow = this.add.text(540, 244, 'NEXT BOARD', {
       fontFamily: 'Trebuchet MS',
       fontSize: '20px',
       color: '#4b78b0',
@@ -443,33 +685,72 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(0.5);
     const title = this.add.text(540, 282, '', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '42px',
+      fontSize: '40px',
       color: '#16325c',
       fontStyle: 'bold',
       align: 'center',
-      wordWrap: { width: 560 },
+      wordWrap: { width: 580 },
     }).setOrigin(0.5);
     const body = this.add.text(540, 326, '', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '22px',
+      fontSize: '21px',
       color: '#31548b',
       align: 'center',
-      wordWrap: { width: 560 },
+      wordWrap: { width: 580 },
     }).setOrigin(0.5);
 
     this.levelIntro.add([dim, panel, eyebrow, title, body]);
+    this.levelIntroEyebrow = eyebrow;
     this.levelIntroTitle = title;
     this.levelIntroBody = body;
   }
 
+  bindKey(eventName, handler) {
+    this.input.keyboard.on(eventName, handler);
+    this.boundKeyHandlers.push({ eventName, handler });
+  }
+
   registerInput() {
-    this.input.keyboard.on('keydown-SPACE', () => this.launchFrontPig());
-    this.input.keyboard.on('keydown-ENTER', () => this.undoMove());
-    this.input.keyboard.on('keydown-U', () => this.undoMove());
-    this.input.keyboard.on('keydown-R', () => this.resetLevel('Level restarted.'));
-    this.input.keyboard.on('keydown-N', () => this.advanceLevel());
-    this.input.keyboard.on('keydown-M', () => this.transitionToMenu());
-    this.input.keyboard.on('keydown-F', () => {
+    this.bindKey('keydown-SPACE', () => {
+      if (this.state?.phase === 'playing') {
+        this.launchFrontPig();
+      }
+    });
+    this.bindKey('keydown-ENTER', () => {
+      if (this.state && this.state.phase !== 'playing') {
+        this.handlePrimaryOverlayAction();
+      }
+    });
+    this.bindKey('keydown-U', () => this.undoMove());
+    this.bindKey('keydown-Z', (event) => {
+      if (event.ctrlKey || event.metaKey) {
+        this.undoMove();
+      }
+    });
+    this.bindKey('keydown-R', () => {
+      track('level_restart', {
+        levelIndex: this.currentLevelIndex,
+        mode: this.currentMode,
+        destroyedCount: this.state?.destroyedCount ?? 0,
+      });
+      this.resetLevel('Level restarted.');
+    });
+    if (import.meta.env?.DEV) {
+      this.bindKey('keydown-N', () => this.advanceLevel());
+    }
+    this.bindKey('keydown-M', () => {
+      if (this.state?.phase === 'playing') {
+        track('level_abandon', {
+          levelIndex: this.currentLevelIndex,
+          mode: this.currentMode,
+          destroyedCount: this.state.destroyedCount,
+          totalCubes: this.state.totalCubes,
+          durationMs: Math.round(performance.now() - this.levelStartMs),
+        });
+      }
+      this.transitionToMenu();
+    });
+    this.bindKey('keydown-F', () => {
       if (this.scale.isFullscreen) {
         this.scale.stopFullscreen();
       } else {
@@ -479,129 +760,100 @@ export class GameScene extends Phaser.Scene {
   }
 
   registerAudioUnlock() {
-    const unlock = () => this.ensureAudio();
-    this.input.once('pointerdown', unlock);
-    this.input.keyboard.once('keydown', unlock);
+    this.boundUnlockAudio = () => unlockAudio();
+    this.input.once('pointerdown', this.boundUnlockAudio);
+    this.input.keyboard.once('keydown', this.boundUnlockAudio);
   }
 
-  ensureAudio() {
-    if (this.audioContext) {
-      if (this.audioContext.state === 'suspended') {
-        this.audioContext.resume().catch(() => {});
+  scheduleTimer(delay, callback) {
+    const timer = this.time.delayedCall(delay, () => {
+      this.activeTimers = this.activeTimers.filter((t) => t !== timer);
+      callback();
+    });
+    this.activeTimers.push(timer);
+    return timer;
+  }
+
+  clearScheduledTimers() {
+    this.activeTimers.forEach((timer) => {
+      try {
+        timer.remove(false);
+      } catch {
+        // Ignore already-removed timer.
       }
-      return this.audioContext;
-    }
-
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
-      return null;
-    }
-
-    this.audioContext = new AudioContextClass();
-    this.masterGain = this.audioContext.createGain();
-    this.masterGain.gain.value = 0.08;
-    this.masterGain.connect(this.audioContext.destination);
-
-    if (this.audioContext.state === 'suspended') {
-      this.audioContext.resume().catch(() => {});
-    }
-
-    return this.audioContext;
+    });
+    this.activeTimers = [];
   }
 
-  playTone({
-    frequency = 440,
-    type = 'sine',
-    duration = 0.12,
-    volume = 0.25,
-    attack = 0.005,
-    release = 0.08,
-    frequencyEnd = null,
-  }) {
-    const context = this.ensureAudio();
-    if (!context || !this.masterGain) {
-      return;
-    }
-
-    const now = context.currentTime;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(frequency, now);
-    if (frequencyEnd !== null) {
-      oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, frequencyEnd), now + duration);
-    }
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), now + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + release);
-    oscillator.connect(gain);
-    gain.connect(this.masterGain);
-    oscillator.start(now);
-    oscillator.stop(now + duration + release + 0.02);
+  clearConfetti() {
+    this.confettiEmitters.forEach((emitter) => {
+      try {
+        emitter.destroy();
+      } catch {
+        // Ignore already-destroyed emitter.
+      }
+    });
+    this.confettiEmitters = [];
   }
 
-  playSfx(name) {
-    switch (name) {
-      case 'select':
-        this.playTone({ frequency: 540, type: 'triangle', duration: 0.05, volume: 0.12, frequencyEnd: 620 });
-        break;
-      case 'launch':
-        this.playTone({ frequency: 280, type: 'square', duration: 0.08, volume: 0.18, frequencyEnd: 180 });
-        this.playTone({ frequency: 520, type: 'triangle', duration: 0.1, volume: 0.1, frequencyEnd: 420 });
-        break;
-      case 'shot':
-        this.playTone({ frequency: 880, type: 'square', duration: 0.04, volume: 0.08, frequencyEnd: 540 });
-        break;
-      case 'pop':
-        this.playTone({ frequency: 660, type: 'triangle', duration: 0.06, volume: 0.12, frequencyEnd: 220 });
-        this.playTone({ frequency: 990, type: 'sine', duration: 0.03, volume: 0.06, frequencyEnd: 760 });
-        break;
-      case 'blocked':
-        this.playTone({ frequency: 240, type: 'square', duration: 0.04, volume: 0.05, frequencyEnd: 200 });
-        this.playTone({ frequency: 180, type: 'triangle', duration: 0.06, volume: 0.05, frequencyEnd: 150 });
-        break;
-      case 'queue':
-        this.playTone({ frequency: 360, type: 'sine', duration: 0.05, volume: 0.08, frequencyEnd: 420 });
-        this.playTone({ frequency: 480, type: 'sine', duration: 0.06, volume: 0.07, frequencyEnd: 560 });
-        break;
-      case 'win':
-        this.playTone({ frequency: 523, type: 'triangle', duration: 0.09, volume: 0.12, frequencyEnd: 659 });
-        this.playTone({ frequency: 659, type: 'triangle', duration: 0.1, volume: 0.12, frequencyEnd: 784 });
-        this.playTone({ frequency: 784, type: 'triangle', duration: 0.13, volume: 0.12, frequencyEnd: 988 });
-        break;
-      case 'lose':
-        this.playTone({ frequency: 320, type: 'sawtooth', duration: 0.12, volume: 0.14, frequencyEnd: 220 });
-        this.playTone({ frequency: 220, type: 'sawtooth', duration: 0.16, volume: 0.12, frequencyEnd: 140 });
-        break;
-      default:
-        break;
-    }
+  clearActiveProjectiles() {
+    this.activeProjectiles.forEach((entry) => {
+      if (entry.tween) {
+        entry.tween.stop();
+        this.tweens?.remove(entry.tween);
+      }
+      entry.projectile?.destroy();
+      entry.trail?.destroy();
+    });
+    this.activeProjectiles = [];
   }
 
   loadLevel(index, message) {
+    this.clearActiveProjectiles();
+    this.clearScheduledTimers();
+    this.clearConfetti();
+    this.stateGeneration += 1;
+
     this.currentLevelIndex = Phaser.Math.Clamp(index, 0, LEVELS.length - 1);
-    setSelectedLevelIndex(this.currentLevelIndex, LEVELS.length);
+    this.currentMode = this.pendingMode ?? this.currentMode ?? 'campaign';
+    this.pendingMode = null;
+
+    if (this.currentMode !== 'daily') {
+      setSelectedLevelIndex(this.currentLevelIndex, LEVELS.length);
+    }
+
     this.levelConfig = LEVELS[this.currentLevelIndex];
+    this.levelHasPowerCells = Boolean(this.levelConfig.powerCells?.length);
+    this.usedPowerBlast = false;
+    this.powerBlastClearedCount = 0;
+    this.popCombo = 0;
+    this.lastPopMs = 0;
+    this.deadlockCheckTimer = 0;
+    this.isDeadlocked = false;
+    this.hoveredPigColor = null;
+    this.conveyorScrollOffset = 0;
+
     this.configureLevelGeometry();
     this.rebuildLevelPresentation();
-    this.activeProjectiles.forEach((projectile) => projectile.destroy());
-    this.activeProjectiles = [];
     this.state = this.createInitialState();
     this.rebuildBoardLookup();
+    this.revealExposedMysteryCells(false);
+
     this.undoStack = [];
     this.selectedPig = { source: 'bench', index: this.findNextBenchColumn(0, this.state.bench) };
     this.levelStartMs = performance.now();
+    this.lastTimerSecond = 0;
     this.undosUsed = 0;
-    this.currentMode = this.pendingMode ?? this.currentMode ?? 'campaign';
-    this.pendingMode = null;
     this.lastWinStats = null;
+
     track('level_start', { levelIndex: this.currentLevelIndex, mode: this.currentMode });
     if (this.currentMode === 'daily' && this.pendingDailyDate) {
       track('daily_start', { levelIndex: this.currentLevelIndex, date: this.pendingDailyDate });
     }
-    this.overlay.setVisible(false);
-    this.overlay.setAlpha(1);
-    this.overlay.setScale(1);
+
+    this.overlay.setVisible(false).setAlpha(1).setScale(1);
+    this.deadlockBanner?.setVisible(false);
+    this.syncSfxButton();
     this.setStatus(message);
     this.syncPresentation();
     this.playLevelIntro();
@@ -613,7 +865,7 @@ export class GameScene extends Phaser.Scene {
 
   advanceLevel() {
     if (this.currentMode === 'daily') {
-      this.resetLevel(`DAILY ${this.pendingDailyDate ?? ''} — Level ${this.currentLevelIndex + 1} ready.`);
+      this.resetLevel(`DAILY ${this.pendingDailyDate ?? ''} — Tap a pig to launch.`);
       return;
     }
 
@@ -622,18 +874,21 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    this.loadLevel(this.currentLevelIndex + 1, `Level ${this.currentLevelIndex + 2} ready. Larger pixel grids now scale down to fit the board.`);
+    this.loadLevel(this.currentLevelIndex + 1, `Level ${this.currentLevelIndex + 2} ready. Tap a pig to launch.`);
   }
 
   playLevelIntro() {
-    if (!this.levelIntro) {
-      return;
+    if (!this.levelIntro) return;
+
+    if (this.currentMode === 'daily' && this.pendingDailyDate) {
+      this.levelIntroEyebrow.setText(`DAILY ${this.pendingDailyDate}`).setColor('#d97706');
+    } else {
+      this.levelIntroEyebrow.setText(`LEVEL ${this.currentLevelIndex + 1} OF ${LEVELS.length}`).setColor('#4b78b0');
     }
 
-    this.levelIntroTitle.setText(`LEVEL ${this.currentLevelIndex + 1}  ${this.levelConfig.name.toUpperCase()}`);
+    this.levelIntroTitle.setText(this.levelConfig.name.toUpperCase());
     this.levelIntroBody.setText(this.levelConfig.description);
-    this.levelIntro.setVisible(true).setAlpha(0);
-    this.levelIntro.setY(-18);
+    this.levelIntro.setVisible(true).setAlpha(0).setY(-18);
     this.tweens.killTweensOf(this.levelIntro);
     this.tweens.add({
       targets: this.levelIntro,
@@ -641,10 +896,12 @@ export class GameScene extends Phaser.Scene {
       y: 0,
       duration: 180,
       ease: 'Cubic.Out',
-      hold: 850,
+      hold: 900,
       yoyo: true,
       onComplete: () => {
-        this.levelIntro.setVisible(false).setAlpha(0).setY(0);
+        if (this.levelIntro) {
+          this.levelIntro.setVisible(false).setAlpha(0).setY(0);
+        }
       },
     });
   }
@@ -671,10 +928,10 @@ export class GameScene extends Phaser.Scene {
       bottom: this.boardOrigin.y + (this.gridRows - 1) * this.cellSize + this.cubeSize / 2,
     };
 
-    const pathPadding = Phaser.Math.Clamp(Math.round(this.cellSize * 0.35), 28, 42);
+    const pathPadding = Phaser.Math.Clamp(Math.round(this.cellSize * 0.36), 28, 42);
     const pathInset = Phaser.Math.Clamp(Math.round(this.cellSize * 0.3), 24, 36);
-    this.conveyorRadius = Phaser.Math.Clamp(Math.round(this.cellSize * 0.37), 28, 44);
-    this.ammoOffsetY = Phaser.Math.Clamp(Math.round(this.cellSize * 0.4), 32, 48);
+    this.conveyorRadius = Phaser.Math.Clamp(Math.round(this.cellSize * 0.37), 28, 42);
+    this.ammoOffsetY = Phaser.Math.Clamp(Math.round(this.cellSize * 0.42), 30, 44);
     this.pathBounds = {
       left: this.boardBounds.left - pathPadding,
       top: this.boardBounds.top - pathPadding,
@@ -688,18 +945,30 @@ export class GameScene extends Phaser.Scene {
       { from: { x: this.pathBounds.right - pathInset, y: this.pathBounds.top }, to: { x: this.pathBounds.left + pathInset, y: this.pathBounds.top } },
       { from: { x: this.pathBounds.left, y: this.pathBounds.top + pathInset }, to: { x: this.pathBounds.left, y: this.pathBounds.bottom - pathInset } },
     ];
-    this.pathTotalLength = this.pathSegments.reduce(
-      (sum, segment) => sum + Phaser.Math.Distance.Between(segment.from.x, segment.from.y, segment.to.x, segment.to.y),
-      0,
+    this.pathSegmentLengths = this.pathSegments.map((segment) =>
+      Phaser.Math.Distance.Between(segment.from.x, segment.from.y, segment.to.x, segment.to.y),
     );
+    this.pathPerimeter = Math.max(
+      1,
+      this.pathSegmentLengths.reduce((sum, len) => sum + len, 0),
+    );
+    this.pathTotalLength = this.pathPerimeter;
+
+    this.travelMs = Math.max(4200, Math.round((this.pathPerimeter / TARGET_CONVEYOR_PX_PER_SEC) * 1000));
+    const totalPerimeterCells = Math.max(4, this.gridCols * 2 + this.gridRows * 2);
+    const cellTimeMs = this.travelMs / totalPerimeterCells;
+    this.shotCooldownMs = Math.min(200, Math.max(95, Math.round(cellTimeMs * 0.72)));
+    this.blockedCooldownMs = Math.min(150, Math.max(70, Math.round(cellTimeMs * 0.52)));
   }
 
   rebuildLevelPresentation() {
     this.levelContainers.forEach((container) => container.destroy(true));
     this.levelContainers = [];
     this.boardSprites = [];
+    this.boardSpriteMap = new Map();
     this.conveyorSprites = [];
-    this.conveyorMarkers = [];
+    this.conveyorChevrons = [];
+    this.highlightGraphics = null;
 
     this.createBoard();
     this.createConveyor();
@@ -709,129 +978,238 @@ export class GameScene extends Phaser.Scene {
     const container = this.add.container(0, 0).setDepth(20);
     const boardWidth = this.boardBounds.right - this.boardBounds.left;
     const boardHeight = this.boardBounds.bottom - this.boardBounds.top;
-    const panelWidth = boardWidth + Math.round(this.cellSize * 1.35);
-    const panelHeight = boardHeight + Math.round(this.cellSize * 1.55);
+    const panelWidth = boardWidth + Math.round(this.cellSize * 1.15);
+    const panelHeight = boardHeight + Math.round(this.cellSize * 1.25);
 
-    const frameShadow = this.createPanel(this.boardCenter.x + 22, this.boardCenter.y + 22, panelWidth, panelHeight, { tint: 0x173463, alpha: 0.42 });
-    const panel = this.createPanel(this.boardCenter.x, this.boardCenter.y + 4, panelWidth, panelHeight, { tint: 0xecf8ff });
+    const frameShadow = this.createPanel(this.boardCenter.x + 18, this.boardCenter.y + 18, panelWidth, panelHeight, { tint: 0x173463, alpha: 0.42 });
+    const panel = this.createPanel(this.boardCenter.x, this.boardCenter.y + 2, panelWidth, panelHeight, { tint: 0xecf8ff });
     const outer = this.add
-      .rectangle(this.boardCenter.x, this.boardCenter.y + 2, boardWidth + Math.round(this.cellSize * 0.6), boardHeight + Math.round(this.cellSize * 0.74), 0x0f274d, 0.2)
-      .setStrokeStyle(Math.max(4, Math.round(this.cellSize * 0.08)), 0xd5f3ff, 0.34);
+      .rectangle(this.boardCenter.x, this.boardCenter.y + 2, boardWidth + Math.round(this.cellSize * 0.48), boardHeight + Math.round(this.cellSize * 0.52), 0x0f274d, 0.22)
+      .setStrokeStyle(Math.max(4, Math.round(this.cellSize * 0.06)), 0xd5f3ff, 0.34);
     const inner = this.add
-      .rectangle(this.boardCenter.x, this.boardCenter.y + 2, boardWidth + Math.round(this.cellSize * 0.24), boardHeight + Math.round(this.cellSize * 0.34), 0x16325c, 0.26)
+      .rectangle(this.boardCenter.x, this.boardCenter.y + 2, boardWidth + Math.round(this.cellSize * 0.18), boardHeight + Math.round(this.cellSize * 0.22), 0x16325c, 0.28)
       .setStrokeStyle(Math.max(2, Math.round(this.cellSize * 0.025)), 0xffffff, 0.08);
 
     container.add([frameShadow, panel, outer, inner]);
 
+    let cubeIdx = 0;
     this.levelConfig.layout.forEach((row, rowIndex) => {
       row.forEach((cellColor, colIndex) => {
         if (cellColor === null) return;
+        const cubeId = `cube-${cubeIdx}`;
+        cubeIdx += 1;
+
         const x = this.boardOrigin.x + colIndex * this.cellSize;
         const y = this.boardOrigin.y + rowIndex * this.cellSize;
-        const plate = this.add.rectangle(x, y, this.cubeSize + 4, this.cubeSize + 4, 0x0b1d34, 0.56)
-          .setStrokeStyle(Math.max(1, Math.round(this.cellSize * 0.014)), 0x97cbff, 0.1);
+        const plate = this.add.rectangle(x, y, this.cubeSize + 2, this.cubeSize + 2, 0x0b1d34, 0.58)
+          .setStrokeStyle(Math.max(1, Math.round(this.cellSize * 0.015)), 0x97cbff, 0.1);
         const reveal = this.add.rectangle(x, y, this.cubeSize, this.cubeSize, CLEARED_PIXEL_FILL, 1)
-          .setStrokeStyle(Math.max(2, Math.round(this.cellSize * 0.03)), CLEARED_PIXEL_STROKE, 0.42);
-        const underlay = this.add.rectangle(x, y + Math.round(this.cellSize * 0.035), this.cubeSize + 4, this.cubeSize + 4, 0x05101f, 0.18);
-        const glow = this.add.rectangle(x, y, this.cubeSize - 14, this.cubeSize - 14, 0xffffff, 0.07);
+          .setStrokeStyle(Math.max(2, Math.round(this.cellSize * 0.025)), CLEARED_PIXEL_STROKE, 0.42);
+        const underlay = this.add.rectangle(x, y + Math.round(this.cellSize * 0.03), this.cubeSize + 2, this.cubeSize + 2, 0x05101f, 0.18);
+        const glow = this.add.rectangle(x, y, Math.max(8, this.cubeSize - 10), Math.max(8, this.cubeSize - 10), 0xffffff, 0.07);
         const cube = this.add.image(x, y, 'cube-blue-top').setDisplaySize(this.cubeDisplaySize, this.cubeDisplaySize);
-        container.add([plate, underlay, reveal, glow, cube]);
-        this.boardSprites.push({ plate, reveal, underlay, glow, cube });
+        const emblem = this.add.graphics();
+
+        const mysteryBg = this.add.rectangle(x, y, this.cubeDisplaySize, this.cubeDisplaySize, 0x1e1d4a, 1)
+          .setStrokeStyle(Math.max(2, Math.round(this.cellSize * 0.05)), 0x7b78ff, 0.9)
+          .setVisible(false);
+        const mysteryText = this.add.text(x, y, '?', {
+          fontFamily: 'Trebuchet MS',
+          fontSize: `${Math.max(20, Math.round(this.cubeDisplaySize * 0.56))}px`,
+          color: '#e0e0ff',
+          fontStyle: 'bold',
+        }).setOrigin(0.5).setVisible(false);
+
+        const armorBorder = this.add.rectangle(x, y, this.cubeDisplaySize, this.cubeDisplaySize, 0x000000, 0)
+          .setStrokeStyle(Math.max(3, Math.round(this.cellSize * 0.085)), 0xcbd5e1, 0.95)
+          .setVisible(false);
+        const crackGraphics = this.add.graphics().setVisible(false);
+        const hpPillSize = Math.max(18, Math.round(this.cubeDisplaySize * 0.34));
+        const armorPillBg = this.add.rectangle(
+          x + this.cubeDisplaySize * 0.28,
+          y - this.cubeDisplaySize * 0.28,
+          hpPillSize,
+          hpPillSize,
+          0x1e293b,
+          0.95,
+        ).setStrokeStyle(2, 0xe2e8f0, 0.95).setVisible(false);
+        const armorPillText = this.add.text(
+          x + this.cubeDisplaySize * 0.28,
+          y - this.cubeDisplaySize * 0.28,
+          '2',
+          {
+            fontFamily: 'Trebuchet MS',
+            fontSize: `${Math.max(12, Math.round(hpPillSize * 0.72))}px`,
+            color: '#f8fafc',
+            fontStyle: 'bold',
+          },
+        ).setOrigin(0.5).setVisible(false);
+
+        const powerBadgeBg = this.add.circle(x, y, Math.max(10, Math.round(this.cubeDisplaySize * 0.3)), 0x101c30, 0.86)
+          .setStrokeStyle(2.5, 0xffd74d, 0.98)
+          .setVisible(false);
+        const powerBadgeText = this.add.text(x, y, '', {
+          fontFamily: 'Trebuchet MS',
+          fontSize: `${Math.max(15, Math.round(this.cubeDisplaySize * 0.38))}px`,
+          color: '#ffe57f',
+          fontStyle: 'bold',
+        }).setOrigin(0.5).setVisible(false);
+
+        const mosaicTile = this.add.rectangle(x, y, this.cubeSize * 0.92, this.cubeSize * 0.92, 0xffffff, 0)
+          .setVisible(false);
+
+        const spriteBundle = {
+          id: cubeId,
+          x,
+          y,
+          plate,
+          reveal,
+          underlay,
+          glow,
+          cube,
+          emblem,
+          mysteryBg,
+          mysteryText,
+          armorBorder,
+          crackGraphics,
+          armorPillBg,
+          armorPillText,
+          powerBadgeBg,
+          powerBadgeText,
+          mosaicTile,
+        };
+
+        container.add([
+          plate, underlay, reveal, glow, mosaicTile, cube, emblem,
+          armorBorder, crackGraphics, armorPillBg, armorPillText,
+          powerBadgeBg, powerBadgeText,
+          mysteryBg, mysteryText,
+        ]);
+        this.boardSprites.push(spriteBundle);
+        this.boardSpriteMap.set(cubeId, spriteBundle);
       });
     });
 
+    this.highlightGraphics = this.add.graphics().setDepth(45);
+    container.add(this.highlightGraphics);
     this.levelContainers.push(container);
   }
 
   createConveyor() {
     const container = this.add.container(0, 0).setDepth(30);
 
-    const label = this.add.text(this.pathBounds.left - 86, this.pathBounds.top - 24, 'PERIMETER CONVEYOR', {
+    const labelY = Math.max(242, this.pathBounds.top - 34);
+    const label = this.add.text(540, labelY, 'PERIMETER CONVEYOR', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '25px',
-      color: '#d8eeff',
+      fontSize: '21px',
+      color: '#bfe3ff',
       fontStyle: 'bold',
-    }).setOrigin(0, 0.5);
+      letterSpacing: 1.5,
+    }).setOrigin(0.5);
     container.add(label);
 
     const rail = this.add.graphics();
-    rail.lineStyle(Math.max(28, Math.round(this.cellSize * 0.36)), 0x12284a, 1);
+    rail.lineStyle(Math.max(26, Math.round(this.cellSize * 0.34)), 0x12284a, 1);
     rail.strokeRoundedRect(
       this.pathBounds.left,
       this.pathBounds.top,
       this.pathBounds.right - this.pathBounds.left,
       this.pathBounds.bottom - this.pathBounds.top,
-      34,
+      32,
     );
-    rail.lineStyle(Math.max(18, Math.round(this.cellSize * 0.22)), 0x274c82, 1);
+    rail.lineStyle(Math.max(16, Math.round(this.cellSize * 0.21)), 0x274c82, 1);
     rail.strokeRoundedRect(
       this.pathBounds.left,
       this.pathBounds.top,
       this.pathBounds.right - this.pathBounds.left,
       this.pathBounds.bottom - this.pathBounds.top,
-      30,
+      28,
     );
-    rail.lineStyle(Math.max(6, Math.round(this.cellSize * 0.07)), 0x7eceff, 0.45);
+    rail.lineStyle(Math.max(5, Math.round(this.cellSize * 0.065)), 0x7eceff, 0.45);
     rail.strokeRoundedRect(
       this.pathBounds.left,
       this.pathBounds.top,
       this.pathBounds.right - this.pathBounds.left,
       this.pathBounds.bottom - this.pathBounds.top,
-      26,
+      24,
     );
     container.add(rail);
 
-    const dash = this.add.graphics();
-    for (let i = 0; i < 18; i += 1) {
-      const start = this.getPointOnPath(i / 18);
-      const end = this.getPointOnPath((i / 18) + 0.03);
-      dash.lineStyle(Math.max(5, Math.round(this.cellSize * 0.065)), 0xe1f6ff, 0.18);
-      dash.beginPath();
-      dash.moveTo(start.x, start.y);
-      dash.lineTo(end.x, end.y);
-      dash.strokePath();
-    }
-    container.add(dash);
-
-    [0, 1 / 3, 2 / 3].forEach((progress) => {
-      const point = this.getPointOnPath(progress);
-      const marker = this.add.circle(point.x, point.y, this.conveyorRadius, 0xffffff, 0.04).setStrokeStyle(4, 0xffffff, 0.14);
-      const glow = this.add.circle(point.x, point.y + 18, Math.round(this.conveyorRadius * 0.82), 0x6ac7ff, 0.16).setVisible(false);
-      const pig = this.add.image(point.x, point.y, 'pig-red').setDisplaySize(88, 88).setVisible(false);
-      const ammo = this.add.text(point.x, point.y + this.ammoOffsetY, '', {
+    for (let i = 0; i < CONVEYOR_CHEVRON_COUNT; i += 1) {
+      const chevron = this.add.text(0, 0, '›', {
         fontFamily: 'Trebuchet MS',
-        fontSize: '22px',
-        color: '#fefefe',
+        fontSize: `${Math.max(18, Math.round(this.cellSize * 0.28))}px`,
+        color: '#b7ebff',
         fontStyle: 'bold',
-      }).setOrigin(0.5).setVisible(false);
+      }).setOrigin(0.5).setAlpha(0.55);
+      container.add(chevron);
+      this.conveyorChevrons.push(chevron);
+    }
+    this.updateConveyorChevrons();
 
-      container.add([marker, glow, pig, ammo]);
-      this.conveyorMarkers.push(marker);
-      this.conveyorSprites.push({ glow, pig, ammo });
-    });
-
-    const dockX = this.pathBounds.left - 34;
+    const dockWidth = 132;
+    const dockHeight = 92;
+    const dockX = Math.max(76, this.pathBounds.left - 108);
     const dockY = this.pathBounds.bottom;
-    const dockChrome = this.add.image(dockX, dockY, 'ui-dock-card').setDisplaySize(172, 96).setAlpha(0.98);
-    const launchDock = this.createPanel(dockX, dockY, 172, 96, { tint: 0x153764, alpha: 0.44 });
-    const launchDockShadow = this.createPanel(dockX + 6, dockY + 8, 172, 96, { tint: 0x061120, alpha: 0.26 });
-    const dockLabel = this.add.text(dockX, dockY - 22, 'LAUNCH DOCK', {
+    const dockContainer = this.add.container(dockX, dockY).setDepth(35);
+    const dockShadow = this.createPanel(4, 6, dockWidth, dockHeight, { tint: 0x061120, alpha: 0.34 });
+    const dockChrome = this.add.image(0, 0, 'ui-dock-card').setDisplaySize(dockWidth, dockHeight).setAlpha(0.98);
+    const launchDock = this.createPanel(0, 0, dockWidth, dockHeight, { tint: 0x153764, alpha: 0.56 });
+    const dockLabel = this.add.text(0, -28, 'LAUNCH', {
       fontFamily: 'Trebuchet MS',
-      fontSize: '18px',
-      color: '#b8dbff',
+      fontSize: '16px',
+      color: '#eaf5ff',
       fontStyle: 'bold',
+      stroke: '#09182e',
+      strokeThickness: 3,
     }).setOrigin(0.5);
-    const dockArrow = this.add.text(dockX, dockY + 8, '>>', {
+    const dockEmblem = this.add.graphics();
+    const dockArrow = this.add.text(22, 10, '»', {
       fontFamily: 'Trebuchet MS',
       fontSize: '34px',
       color: '#ffcf7b',
       fontStyle: 'bold',
     }).setOrigin(0.5);
-
-    container.add([launchDockShadow, dockChrome, launchDock, dockLabel, dockArrow]);
+    dockContainer.add([dockShadow, dockChrome, launchDock, dockLabel, dockEmblem, dockArrow]);
+    this.dockContainer = dockContainer;
     this.launchDock = launchDock;
+    this.dockEmblem = dockEmblem;
     this.dockArrow = dockArrow;
+    container.add(dockContainer);
+
+    const pigContainer = this.add.container(0, 0).setDepth(42);
+    for (let i = 0; i < 3; i += 1) {
+      const glow = this.add.circle(0, 0, Math.round(this.conveyorRadius * 0.8), 0x6ac7ff, 0.2).setVisible(false);
+      const pig = this.add.image(0, 0, 'pig-red').setDisplaySize(76, 76).setVisible(false);
+      const ammoBg = this.add.rectangle(0, 0, 44, 24, 0x0b1d34, 0.86)
+        .setStrokeStyle(1.5, 0xffffff, 0.55)
+        .setVisible(false);
+      const ammo = this.add.text(0, 0, '', {
+        fontFamily: 'Trebuchet MS',
+        fontSize: '18px',
+        color: '#ffffff',
+        fontStyle: 'bold',
+      }).setOrigin(0.5).setVisible(false);
+      pigContainer.add([glow, pig, ammoBg, ammo]);
+      this.conveyorSprites.push({ glow, pig, ammoBg, ammo });
+    }
+
     this.levelContainers.push(container);
+    this.levelContainers.push(pigContainer);
+  }
+
+  updateConveyorChevrons() {
+    if (!this.conveyorChevrons.length) return;
+    for (let i = 0; i < this.conveyorChevrons.length; i += 1) {
+      const p = Phaser.Math.Wrap(i / this.conveyorChevrons.length + this.conveyorScrollOffset, 0, 1);
+      const point = this.getPointOnPath(p);
+      const side = this.getConveyorSide(p);
+      let angle = 0;
+      if (side === 'right') angle = -90;
+      else if (side === 'top') angle = 180;
+      else if (side === 'left') angle = 90;
+      this.conveyorChevrons[i].setPosition(point.x, point.y).setAngle(angle);
+    }
   }
 
   createPanel(x, y, width, height, options = {}) {
@@ -840,13 +1218,29 @@ export class GameScene extends Phaser.Scene {
   }
 
   createInitialState() {
+    const armorMap = new Map();
+    (this.levelConfig.armoredCells ?? []).forEach((cell) => {
+      armorMap.set(`${cell.row},${cell.col}`, Math.max(2, cell.hp ?? 2));
+    });
+
+    const mysterySet = new Set();
+    (this.levelConfig.mysteryCells ?? []).forEach((cell) => {
+      mysterySet.add(`${cell.row},${cell.col}`);
+    });
+
+    const powerMap = new Map();
+    (this.levelConfig.powerCells ?? []).forEach((cell) => {
+      powerMap.set(`${cell.row},${cell.col}`, cell.kind ?? 'burst');
+    });
+
     let cubeId = 0;
-    let pigId = 0;
     const board = [];
 
     this.levelConfig.layout.forEach((row, rowIndex) => {
       row.forEach((color, colIndex) => {
         if (color === null) return;
+        const key = `${rowIndex},${colIndex}`;
+        const maxHp = armorMap.get(key) ?? 1;
         board.push({
           id: `cube-${cubeId}`,
           row: rowIndex,
@@ -854,34 +1248,55 @@ export class GameScene extends Phaser.Scene {
           color,
           alive: true,
           reservedBy: null,
+          hp: maxHp,
+          maxHp,
+          revealed: !mysterySet.has(key),
+          powerKind: powerMap.get(key) ?? null,
         });
         cubeId += 1;
       });
     });
 
+    const frozenColumns = (this.levelConfig.frozenColumns ?? []).map((fc) => ({
+      col: fc.col,
+      unlockAtCleared: fc.unlockAtCleared ?? 0,
+      thawed: (fc.unlockAtCleared ?? 0) <= 0,
+    }));
+
     return {
+      generation: this.stateGeneration,
       phase: 'playing',
       board,
       bench: this.createBenchColumns(
-        this.levelConfig.bench.map((pig) => ({
-          id: `pig-${pigId += 1}`,
-          color: pig.color,
-          ammo: pig.ammo,
-          initialAmmo: pig.ammo,
-        })),
+        this.levelConfig.bench.map((pig) => {
+          this.nextPigUid += 1;
+          return {
+            id: `pig-${this.nextPigUid}`,
+            color: pig.color,
+            ammo: pig.ammo,
+            initialAmmo: pig.ammo,
+          };
+        }),
       ),
       queue: [],
       conveyor: [],
       conveyorCapacity: 3,
+      frozenColumns,
       launchedHistory: [],
       destroyedCount: 0,
-      totalCubes: board.filter(c => c.alive).length,
+      totalCubes: board.length,
+      usedPowerBlast: false,
+      powerBlastClearedCount: 0,
       lastAction: 'Level initialized',
     };
   }
 
   cloneState(snapshot) {
-    return JSON.parse(JSON.stringify(snapshot));
+    const cloned = JSON.parse(JSON.stringify(snapshot));
+    cloned.board.forEach((cube) => {
+      cube.reservedBy = null;
+    });
+    return cloned;
   }
 
   rebuildBoardLookup() {
@@ -903,17 +1318,240 @@ export class GameScene extends Phaser.Scene {
     return state.bench.reduce((sum, column) => sum + column.length, 0);
   }
 
+  getFrozenColumnState(colIndex) {
+    if (!this.state?.frozenColumns) return null;
+    const entry = this.state.frozenColumns.find((fc) => fc.col === colIndex);
+    if (!entry || entry.thawed || this.state.destroyedCount >= entry.unlockAtCleared) {
+      return null;
+    }
+    return entry;
+  }
+
   hasPendingBoardResolution() {
     return this.activeProjectiles.length > 0 || this.state.board.some((cube) => cube.alive && cube.reservedBy);
   }
 
   setStatus(message) {
     this.lastStatus = message;
-    this.statusText.setText(message);
+    this.statusText?.setText(message);
     if (this.state) {
       this.state.lastAction = message;
     }
     this.syncGameState();
+  }
+
+  setHoveredPig(source, index) {
+    if (!this.state || this.state.phase !== 'playing') return;
+    if (source === 'bench' && this.getFrozenColumnState(index)) return;
+    const pig = source === 'queue'
+      ? this.state.queue[index]
+      : this.state.bench[index]?.[0];
+    if (!pig) return;
+    this.hoveredPigColor = pig.color;
+    this.drawExposedHighlights();
+  }
+
+  clearHoveredPig(source, index) {
+    const pig = source === 'queue'
+      ? this.state?.queue[index]
+      : this.state?.bench[index]?.[0];
+    if (pig && this.hoveredPigColor === pig.color) {
+      this.hoveredPigColor = null;
+      this.drawExposedHighlights();
+    } else if (!pig && this.hoveredPigColor) {
+      this.hoveredPigColor = null;
+      this.drawExposedHighlights();
+    }
+  }
+
+  getExposedCubes() {
+    const exposed = new Set();
+    if (!this.state) return exposed;
+
+    for (let col = 0; col < this.gridCols; col += 1) {
+      for (let row = 0; row < this.gridRows; row += 1) {
+        const c = this.getCubeAt(row, col);
+        if (c?.alive) {
+          exposed.add(c);
+          break;
+        }
+      }
+      for (let row = this.gridRows - 1; row >= 0; row -= 1) {
+        const c = this.getCubeAt(row, col);
+        if (c?.alive) {
+          exposed.add(c);
+          break;
+        }
+      }
+    }
+
+    for (let row = 0; row < this.gridRows; row += 1) {
+      for (let col = 0; col < this.gridCols; col += 1) {
+        const c = this.getCubeAt(row, col);
+        if (c?.alive) {
+          exposed.add(c);
+          break;
+        }
+      }
+      for (let col = this.gridCols - 1; col >= 0; col -= 1) {
+        const c = this.getCubeAt(row, col);
+        if (c?.alive) {
+          exposed.add(c);
+          break;
+        }
+      }
+    }
+
+    return exposed;
+  }
+
+  drawExposedHighlights() {
+    if (!this.highlightGraphics) return;
+    this.highlightGraphics.clear();
+    if (!this.hoveredPigColor || !this.state || this.state.phase !== 'playing') {
+      return;
+    }
+
+    const theme = getColorTheme(this.hoveredPigColor);
+    const exposed = this.getExposedCubes();
+    const size = this.cubeDisplaySize + 6;
+    const half = size * 0.5;
+
+    exposed.forEach((cube) => {
+      if (!cube.revealed || cube.color !== this.hoveredPigColor) return;
+      const x = this.boardOrigin.x + cube.col * this.cellSize;
+      const y = this.boardOrigin.y + cube.row * this.cellSize;
+      this.highlightGraphics.lineStyle(5, 0xffffff, 0.95);
+      this.highlightGraphics.strokeRoundedRect(x - half, y - half, size, size, 8);
+      this.highlightGraphics.lineStyle(3, theme.accent, 0.95);
+      this.highlightGraphics.strokeRoundedRect(x - half - 3, y - half - 3, size + 6, size + 6, 10);
+    });
+  }
+
+  revealExposedMysteryCells(animate = true) {
+    if (!this.state) return;
+    const exposed = this.getExposedCubes();
+    let revealedAny = false;
+
+    exposed.forEach((cube) => {
+      if (!cube.revealed) {
+        cube.revealed = true;
+        revealedAny = true;
+        if (animate) {
+          const sprite = this.boardSpriteMap.get(cube.id);
+          if (sprite) {
+            const theme = getColorTheme(cube.color);
+            sprite.cube.setTexture(theme.cubeTexture);
+            sprite.cube.setDisplaySize(this.cubeDisplaySize, this.cubeDisplaySize);
+            const targetScaleX = sprite.cube.scaleX;
+            this.tweens.killTweensOf(sprite.cube);
+            this.tweens.add({
+              targets: sprite.cube,
+              scaleX: { from: targetScaleX * 0.12, to: targetScaleX },
+              duration: 210,
+              ease: 'Back.Out',
+            });
+            const sparkle = this.add.circle(sprite.x, sprite.y, this.cubeDisplaySize * 0.45, 0xb8b5ff, 0.7).setDepth(58);
+            this.tweens.add({
+              targets: sparkle,
+              scale: 1.8,
+              alpha: 0,
+              duration: 280,
+              onComplete: () => sparkle.destroy(),
+            });
+          }
+        }
+      }
+    });
+
+    if (revealedAny && animate) {
+      playSfx('select');
+      this.setStatus('Mystery tile revealed!');
+    }
+  }
+
+  checkFrozenColumns() {
+    if (!this.state?.frozenColumns?.length) return;
+    let thawedAny = false;
+
+    this.state.frozenColumns.forEach((fc) => {
+      if (!fc.thawed && this.state.destroyedCount >= fc.unlockAtCleared) {
+        fc.thawed = true;
+        thawedAny = true;
+        const colView = this.benchColumns[fc.col];
+        if (colView) {
+          this.spawnIceShatter(colView.baseX, colView.container.y);
+          colView.column.setStrokeStyle(5, 0x7ef2ff, 1);
+          this.tweens.add({
+            targets: colView.container,
+            scale: 1.06,
+            duration: 130,
+            yoyo: true,
+            ease: 'Back.Out',
+          });
+        }
+      }
+    });
+
+    if (thawedAny) {
+      playSfx('thaw');
+      this.setStatus('COLUMN THAWED!');
+    }
+  }
+
+  spawnIceShatter(x, y) {
+    for (let i = 0; i < 12; i += 1) {
+      const shard = this.add.rectangle(
+        x + Phaser.Math.Between(-50, 50),
+        y + Phaser.Math.Between(-120, 120),
+        Phaser.Math.Between(10, 20),
+        Phaser.Math.Between(10, 20),
+        i % 2 === 0 ? 0xbff5ff : 0xffffff,
+        0.92,
+      ).setDepth(90);
+      this.tweens.add({
+        targets: shard,
+        x: shard.x + Phaser.Math.Between(-110, 110),
+        y: shard.y + Phaser.Math.Between(-90, 120),
+        angle: Phaser.Math.Between(-180, 180),
+        alpha: 0,
+        scale: 0.2,
+        duration: 420,
+        ease: 'Cubic.Out',
+        onComplete: () => shard.destroy(),
+      });
+    }
+  }
+
+  wiggleFrozenColumn(colIndex) {
+    const colView = this.benchColumns[colIndex];
+    if (!colView) return;
+    this.tweens.killTweensOf(colView.container);
+    colView.container.x = colView.baseX;
+    this.tweens.add({
+      targets: colView.container,
+      x: colView.baseX + 8,
+      duration: 50,
+      yoyo: true,
+      repeat: 3,
+      onComplete: () => {
+        colView.container.x = colView.baseX;
+      },
+    });
+  }
+
+  pulseLaunchDock(tintColor = 0xffbe55) {
+    if (!this.dockContainer) return;
+    this.tweens.killTweensOf(this.dockContainer);
+    this.dockContainer.setScale(1);
+    this.launchDock.setTint(tintColor);
+    this.tweens.add({
+      targets: this.dockContainer,
+      scale: 1.09,
+      duration: 90,
+      yoyo: true,
+      ease: 'Back.Out',
+    });
   }
 
   launchFrontPig() {
@@ -922,25 +1560,45 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (this.state.conveyor.length >= this.state.conveyorCapacity) {
-      this.playSfx('blocked');
-      this.setStatus('Conveyor is full. Wait for a pig to clear or return before launching another.');
+      playSfx('blocked');
+      this.pulseLaunchDock(0x8a3b2a);
+      this.setStatus('Conveyor is full. Wait for a pig to clear or return.');
       this.syncPresentation();
       return;
     }
 
-    this.undoStack.push(this.cloneState(this.state));
+    const tooClose = this.state.conveyor.some((p) => p.progress < MIN_SPAWN_SPACING);
+    if (tooClose) {
+      playSfx('blocked');
+      this.pulseLaunchDock(0xb87420);
+      this.setStatus('Spacing pigs...');
+      return;
+    }
 
     const source = this.selectedPig.source;
     const launchIndex = this.selectedPig.index;
+
+    if (source === 'bench') {
+      const frozen = this.getFrozenColumnState(launchIndex);
+      if (frozen) {
+        const left = frozen.unlockAtCleared - this.state.destroyedCount;
+        playSfx('blocked');
+        this.wiggleFrozenColumn(launchIndex);
+        this.setStatus(`Clear ${left} more cube${left === 1 ? '' : 's'} to thaw!`);
+        return;
+      }
+    }
+
     const frontPig = source === 'queue'
       ? this.state.queue[Phaser.Math.Clamp(launchIndex, 0, Math.max(0, this.state.queue.length - 1))]
       : this.state.bench[Phaser.Math.Clamp(launchIndex, 0, BENCH_COLUMNS - 1)]?.[0];
 
     if (!frontPig) {
-      this.undoStack.pop();
       this.setStatus(`No pigs ready in the ${source}.`);
       return;
     }
+
+    this.undoStack.push(this.cloneState(this.state));
 
     if (source === 'queue') {
       this.state.queue.splice(launchIndex, 1);
@@ -961,6 +1619,7 @@ export class GameScene extends Phaser.Scene {
     const launchId = `launch-${this.state.launchedHistory.length}`;
     this.state.launchedHistory.push({
       launchId,
+      pigId: frontPig.id,
       color: frontPig.color,
       initialAmmo: frontPig.initialAmmo,
       finalAmmo: 0,
@@ -970,24 +1629,43 @@ export class GameScene extends Phaser.Scene {
       ...frontPig,
       launchId,
       progress: 0,
-      fireCooldown: 100,
+      fireCooldown: Math.round(this.shotCooldownMs * 0.65),
       blockedCooldown: 0,
-      travelMs: 6200,
+      travelMs: this.travelMs,
+      recoil: 0,
+      launchPop: 1,
     });
-    this.playSfx('launch');
-    this.setStatus(`${COLOR_THEMES[frontPig.color].label} pig launched onto the lower conveyor.`);
+
+    this.hoveredPigColor = null;
+    this.pulseLaunchDock(getColorTheme(frontPig.color).accent);
+    playSfx('launch');
+    this.setStatus(`${getColorTheme(frontPig.color).label} pig launched.`);
+    this.checkDeadlock();
     this.syncPresentation();
   }
 
-  undoMove() {
+  performUndo(allowFromLose = false) {
+    if (!this.state) return;
+    if (this.state.phase !== 'playing' && !(allowFromLose && this.state.phase === 'lose')) {
+      return;
+    }
     if (!this.undoStack.length) {
       this.setStatus('Undo is empty.');
       return;
     }
 
+    this.clearActiveProjectiles();
+    this.stateGeneration += 1;
+
     const undoIndex = this.undosUsed;
     this.state = this.cloneState(this.undoStack.pop());
+    this.state.generation = this.stateGeneration;
+    this.state.phase = 'playing';
+    this.usedPowerBlast = Boolean(this.state.usedPowerBlast);
+    this.powerBlastClearedCount = Number(this.state.powerBlastClearedCount) || 0;
     this.rebuildBoardLookup();
+    this.hoveredPigColor = null;
+
     if (this.getBenchCount() > 0) {
       this.selectedPig = { source: 'bench', index: this.findNextBenchColumn(this.selectedPig.index) };
     } else if (this.state.queue.length > 0) {
@@ -995,6 +1673,7 @@ export class GameScene extends Phaser.Scene {
     } else {
       this.selectedPig = { source: 'bench', index: 0 };
     }
+
     this.overlay.setVisible(false);
     this.undosUsed += 1;
     track('level_undo', {
@@ -1002,12 +1681,30 @@ export class GameScene extends Phaser.Scene {
       mode: this.currentMode,
       undoIndex,
     });
+    this.checkDeadlock();
     this.setStatus('Last launch undone.');
     this.syncPresentation();
   }
 
+  undoMove() {
+    this.performUndo(false);
+  }
+
+  undoFromLose() {
+    this.performUndo(true);
+  }
+
   handleBenchSlotSelection(index) {
     if (!this.state || this.state.phase !== 'playing') {
+      return;
+    }
+
+    const frozen = this.getFrozenColumnState(index);
+    if (frozen) {
+      const left = frozen.unlockAtCleared - this.state.destroyedCount;
+      playSfx('blocked');
+      this.wiggleFrozenColumn(index);
+      this.setStatus(`Clear ${left} more cube${left === 1 ? '' : 's'} to thaw!`);
       return;
     }
 
@@ -1023,6 +1720,13 @@ export class GameScene extends Phaser.Scene {
   findNextBenchColumn(preferredIndex = 0, bench = this.state?.bench ?? []) {
     if (!bench.some((column) => column.length)) {
       return 0;
+    }
+
+    for (let offset = 0; offset < BENCH_COLUMNS; offset += 1) {
+      const index = (preferredIndex + offset) % BENCH_COLUMNS;
+      if (bench[index]?.length && !this.getFrozenColumnState(index)) {
+        return index;
+      }
     }
 
     for (let offset = 0; offset < BENCH_COLUMNS; offset += 1) {
@@ -1063,49 +1767,116 @@ export class GameScene extends Phaser.Scene {
   }
 
   showOverlay(title, body) {
-    const hasNextLevel = this.state?.phase === 'win'
+    const isWin = this.state?.phase === 'win' && this.lastWinStats;
+    const isLose = this.state?.phase === 'lose';
+    const hasNextLevel = isWin
       && this.currentMode !== 'daily'
       && this.currentLevelIndex < LEVELS.length - 1;
+
     this.overlayTitle.setText(title);
     this.overlayBody.setText(body);
-    this.overlayPrimaryButton.text.setText(hasNextLevel ? 'NEXT LEVEL' : 'PLAY AGAIN');
+    this.overlayPrimaryButton.text.setText(
+      hasNextLevel ? 'NEXT LEVEL' : (isLose ? 'TRY AGAIN' : 'PLAY AGAIN'),
+    );
 
-    const isWin = this.state?.phase === 'win' && this.lastWinStats;
+    const showUndo = isLose && this.undoStack.length > 0;
+    this.layoutOverlayButtons(showUndo);
+
+    this.overlayNewBestBg.setVisible(false);
+    this.overlayNewBestText.setVisible(false);
+    this.overlayStreakBg.setVisible(false);
+    this.overlayStreakText.setVisible(false);
+
     if (isWin) {
-      const { stars, wastedPigs } = this.lastWinStats;
-      this.overlayStars.forEach((s, i) => s.setText(i < stars ? '★' : '☆'));
-      this.overlayStars.forEach((s) => s.setVisible(true));
-      this.overlayWastedText.setText(
-        wastedPigs === 0
-          ? 'No pigs wasted — flawless run!'
-          : wastedPigs === 1
-            ? '1 pig wasted'
-            : `${wastedPigs} pigs wasted`,
-      );
-      this.overlayWastedText.setVisible(true);
+      const { stars, wastedPigs, elapsedMs, isNewBest, dailyResult } = this.lastWinStats;
+
+      this.overlayStars.forEach((s, i) => {
+        s.setText(i < stars ? '★' : '☆');
+        s.setColor(i < stars ? '#f5b700' : '#cbd5e1');
+        s.setVisible(true).setScale(0.2).setAlpha(0);
+      });
+
+      this.scheduleTimer(120, () => {
+        this.overlayStars.forEach((s, i) => {
+          this.scheduleTimer(i * 180, () => {
+            if (!s.active) return;
+            const earned = i < stars;
+            this.tweens.add({
+              targets: s,
+              scale: earned ? 1.15 : 0.92,
+              alpha: 1,
+              duration: 190,
+              ease: 'Back.Out',
+              onComplete: () => {
+                if (earned && s.active) {
+                  this.tweens.add({
+                    targets: s,
+                    scale: 1,
+                    duration: 120,
+                    ease: 'Quad.Out',
+                  });
+                }
+              },
+            });
+            if (earned) {
+              playSfx('star', { index: i });
+            }
+          });
+        });
+      });
+
+      if (isNewBest) {
+        this.overlayNewBestBg.setVisible(true).setScale(0.6);
+        this.overlayNewBestText.setVisible(true).setScale(0.6);
+        this.tweens.add({
+          targets: [this.overlayNewBestBg, this.overlayNewBestText],
+          scale: 1,
+          duration: 240,
+          delay: 320,
+          ease: 'Back.Out',
+        });
+      }
+
+      const wastedLabel = wastedPigs === 0
+        ? '0 wasted — flawless!'
+        : `${wastedPigs} pig${wastedPigs === 1 ? '' : 's'} wasted`;
+      this.overlayStatsLine
+        .setText(`⏱ ${formatElapsedTime(elapsedMs)}   •   ${wastedLabel}`)
+        .setVisible(true);
+
+      if (dailyResult) {
+        const parts = [`🔥 Streak ${dailyResult.streak}`, `Best ${dailyResult.bestStreak}`];
+        if (dailyResult.usedFreeze) parts.push('🧊 Freeze used!');
+        if (dailyResult.earnedFreeze) parts.push('🧊 +1 Freeze!');
+        if (dailyResult.broken) parts.push('Streak reset');
+        this.overlayStreakText.setText(parts.join('   •   '));
+        this.overlayStreakBg.setVisible(true);
+        this.overlayStreakText.setVisible(true);
+      }
     } else {
       this.overlayStars.forEach((s) => s.setVisible(false));
-      this.overlayWastedText.setVisible(false);
+      const elapsedMs = Math.max(0, performance.now() - this.levelStartMs);
+      this.overlayStatsLine
+        .setText(`Cleared ${this.state?.destroyedCount ?? 0}/${this.state?.totalCubes ?? 0}   •   ⏱ ${formatElapsedTime(elapsedMs)}`)
+        .setVisible(true);
     }
 
-    this.overlay.setVisible(true).setAlpha(0).setScale(0.96);
+    this.overlay.setVisible(true).setAlpha(0).setScale(0.95);
     this.tweens.killTweensOf(this.overlay);
     this.tweens.add({
       targets: this.overlay,
       alpha: 1,
       scale: 1,
-      duration: 180,
+      duration: 190,
       ease: 'Cubic.Out',
     });
   }
 
   transitionToRestart() {
-    if (this.isSceneTransitioning) {
-      return;
-    }
+    if (this.isSceneTransitioning) return;
     this.isSceneTransitioning = true;
     this.cameras.main.fadeOut(180, 7, 18, 33);
-    this.time.delayedCall(190, () => {
+    this.scheduleTimer(190, () => {
       this.resetLevel('Level restarted.');
       this.cameras.main.fadeIn(220, 7, 18, 33);
       this.isSceneTransitioning = false;
@@ -1113,12 +1884,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   transitionToNextLevel() {
-    if (this.isSceneTransitioning) {
-      return;
-    }
+    if (this.isSceneTransitioning) return;
     this.isSceneTransitioning = true;
     this.cameras.main.fadeOut(180, 7, 18, 33);
-    this.time.delayedCall(190, () => {
+    this.scheduleTimer(190, () => {
       this.advanceLevel();
       this.cameras.main.fadeIn(220, 7, 18, 33);
       this.isSceneTransitioning = false;
@@ -1126,18 +1895,14 @@ export class GameScene extends Phaser.Scene {
   }
 
   transitionToMenu() {
-    if (this.isSceneTransitioning) {
-      return;
-    }
+    if (this.isSceneTransitioning) return;
     this.isSceneTransitioning = true;
     this.input.enabled = false;
     this.overlay?.setVisible(false);
     this.levelIntro?.setVisible(false);
     syncStoredProgress();
     this.cameras.main.fadeOut(180, 7, 18, 33);
-    this.time.delayedCall(190, () => {
-      // scene.start doesn't stop the caller in Phaser 3, so we stop
-      // GameScene explicitly to trigger its shutdown() teardown.
+    this.scheduleTimer(190, () => {
       this.scene.start('MenuScene');
       this.scene.stop();
     });
@@ -1148,32 +1913,56 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    this.activeProjectiles = this.activeProjectiles.filter((projectile) => projectile.active);
+    const dt = Math.min(delta, 50);
+
+    this.conveyorScrollOffset = Phaser.Math.Wrap(
+      this.conveyorScrollOffset + dt / this.travelMs,
+      0,
+      1,
+    );
+    this.updateConveyorChevrons();
+
+    const elapsedSec = Math.floor((performance.now() - this.levelStartMs) / 1000);
+    if (elapsedSec !== this.lastTimerSecond) {
+      this.lastTimerSecond = elapsedSec;
+      this.syncMetricsText();
+    }
+
     let stateChanged = false;
+    let returnedAny = false;
 
     this.state.conveyor.forEach((pig) => {
-      pig.progress = Math.min(1, pig.progress + delta / pig.travelMs);
-      pig.fireCooldown -= delta;
-      pig.blockedCooldown = Math.max(0, (pig.blockedCooldown ?? 0) - delta);
+      pig.progress = Math.min(1, pig.progress + dt / pig.travelMs);
+      pig.fireCooldown -= dt;
+      pig.blockedCooldown = Math.max(0, (pig.blockedCooldown ?? 0) - dt);
+      pig.recoil = Math.max(0, (pig.recoil ?? 0) - dt / 120);
+      pig.launchPop = Math.max(0, (pig.launchPop ?? 0) - dt / 220);
 
       while (pig.fireCooldown <= 0 && pig.ammo > 0) {
         const visibleCube = this.getVisibleCubeForPig(pig);
         if (!visibleCube) {
-          pig.fireCooldown += 120;
+          pig.fireCooldown += Math.round(this.shotCooldownMs * 0.65);
+          break;
+        }
+
+        if (!visibleCube.revealed) {
+          this.revealExposedMysteryCells(true);
+          pig.fireCooldown += this.blockedCooldownMs;
           break;
         }
 
         if (visibleCube.color !== pig.color) {
-          pig.fireCooldown += 180;
+          pig.fireCooldown += this.blockedCooldownMs;
           if ((pig.blockedCooldown ?? 0) <= 0) {
-            pig.blockedCooldown = 360;
-            this.playSfx('blocked');
+            pig.blockedCooldown = 340;
+            playSfx('blocked');
           }
           break;
         }
 
-        pig.fireCooldown += 260;
+        pig.fireCooldown += this.shotCooldownMs;
         pig.ammo -= 1;
+        pig.recoil = 1;
         this.spawnProjectile(pig, visibleCube);
         stateChanged = true;
       }
@@ -1201,44 +1990,91 @@ export class GameScene extends Phaser.Scene {
 
     if (returned.length) {
       this.state.queue.push(...returned);
-      this.playSfx('queue');
-      this.setStatus('A returning pig moved into the queue above the bench.');
+      returnedAny = true;
+      playSfx('queue');
+      this.setStatus('A returning pig moved into the queue.');
     }
 
     if (this.state.destroyedCount >= this.state.totalCubes) {
-      this.state.phase = 'win';
-      this.finalizeWin();
-      const winMessage = this.currentLevelIndex < LEVELS.length - 1
-        ? `Board clear. Level ${this.currentLevelIndex + 2} is now unlocked.`
-        : 'The full level set is clear. Restart to replay the final premium loop.';
-      this.showOverlay('BOARD CLEAR', winMessage);
-      this.playSfx('win');
-      this.setStatus(`Level ${this.currentLevelIndex + 1} cleared.`);
-      stateChanged = true;
-    } else if (
+      this.handleBoardWin();
+      return;
+    }
+
+    if (
       !this.getBenchCount()
       && !this.state.queue.length
       && !this.state.conveyor.length
       && !this.hasPendingBoardResolution()
     ) {
-      this.state.phase = 'lose';
-      track('level_fail', {
-        levelIndex: this.currentLevelIndex,
-        mode: this.currentMode,
-        reason: 'out_of_pigs',
-        durationMs: Math.round(performance.now() - this.levelStartMs),
-      });
-      this.showOverlay('OUT OF PIGS', 'No pigs remain on the bench, in the queue, or on the conveyor before the board was cleared.');
-      this.playSfx('lose');
-      this.setStatus('Loss. No pigs remain.');
-      stateChanged = true;
+      this.handleBoardLose();
+      return;
+    }
+
+    this.deadlockCheckTimer += dt;
+    if (returnedAny || this.deadlockCheckTimer >= 450) {
+      this.deadlockCheckTimer = 0;
+      this.checkDeadlock();
     }
 
     if (stateChanged) {
       this.syncPresentation();
     } else {
       this.syncConveyor();
-      this.syncGameState();
+    }
+  }
+
+  checkDeadlock() {
+    if (!this.state || this.state.phase !== 'playing') {
+      this.deadlockBanner?.setVisible(false);
+      return;
+    }
+
+    const totalRemainingCubes = this.state.totalCubes - this.state.destroyedCount;
+    if (totalRemainingCubes <= 0) {
+      this.deadlockBanner?.setVisible(false);
+      return;
+    }
+
+    const availableColors = new Set();
+    let hasUnlockedBenchPig = false;
+
+    this.state.bench.forEach((col, colIndex) => {
+      if (!col.length) return;
+      if (!this.getFrozenColumnState(colIndex)) {
+        hasUnlockedBenchPig = true;
+        availableColors.add(col[0].color);
+      }
+    });
+    this.state.queue.forEach((p) => availableColors.add(p.color));
+    this.state.conveyor.forEach((p) => availableColors.add(p.color));
+
+    const exposedColors = new Set();
+    this.getExposedCubes().forEach((c) => {
+      if (c.alive && c.revealed) {
+        exposedColors.add(c.color);
+      }
+    });
+
+    const hasMatch = [...availableColors].some((color) => exposedColors.has(color));
+    const hasConveyor = this.state.conveyor.length > 0;
+    const hasAnyPlayable = hasUnlockedBenchPig || this.state.queue.length > 0 || hasConveyor;
+    const nextDeadlock = hasAnyPlayable && !hasMatch && this.activeProjectiles.length === 0;
+
+    if (nextDeadlock !== this.isDeadlocked) {
+      this.isDeadlocked = nextDeadlock;
+      this.deadlockBanner?.setVisible(nextDeadlock);
+      if (nextDeadlock && this.deadlockBanner) {
+        this.tweens.killTweensOf(this.deadlockBanner);
+        this.deadlockBanner.setAlpha(1);
+        this.tweens.add({
+          targets: this.deadlockBanner,
+          alpha: 0.72,
+          duration: 620,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.InOut',
+        });
+      }
     }
   }
 
@@ -1252,10 +2088,15 @@ export class GameScene extends Phaser.Scene {
         0,
         this.gridCols - 1,
       );
-      const rowOrder = side === 'bottom'
-        ? [...Array(this.gridRows).keys()].reverse()
-        : [...Array(this.gridRows).keys()];
-      return this.getFirstVisibleCubeInColumn(col, rowOrder);
+      const start = side === 'bottom' ? this.gridRows - 1 : 0;
+      const step = side === 'bottom' ? -1 : 1;
+      for (let row = start; row >= 0 && row < this.gridRows; row += step) {
+        const cube = this.getCubeAt(row, col);
+        if (cube?.alive && !cube.reservedBy) {
+          return cube;
+        }
+      }
+      return null;
     }
 
     const row = Phaser.Math.Clamp(
@@ -1263,66 +2104,47 @@ export class GameScene extends Phaser.Scene {
       0,
       this.gridRows - 1,
     );
-    const colOrder = side === 'left'
-      ? [...Array(this.gridCols).keys()]
-      : [...Array(this.gridCols).keys()].reverse();
-    return this.getFirstVisibleCubeInRow(row, colOrder);
+    const start = side === 'left' ? 0 : this.gridCols - 1;
+    const step = side === 'left' ? 1 : -1;
+    for (let col = start; col >= 0 && col < this.gridCols; col += step) {
+      const cube = this.getCubeAt(row, col);
+      if (cube?.alive && !cube.reservedBy) {
+        return cube;
+      }
+    }
+    return null;
   }
 
   getCubeAt(row, col) {
     return this.boardLookup[row]?.[col] ?? null;
   }
 
-  getFirstVisibleCubeInColumn(col, rowOrder) {
-    for (const row of rowOrder) {
-      const cube = this.getCubeAt(row, col);
-      if (cube?.alive && !cube.reservedBy) {
-        return cube;
-      }
-    }
-    return null;
-  }
-
-  getFirstVisibleCubeInRow(row, colOrder) {
-    for (const col of colOrder) {
-      const cube = this.getCubeAt(row, col);
-      if (cube?.alive && !cube.reservedBy) {
-        return cube;
-      }
-    }
-    return null;
-  }
-
   getConveyorSide(progress) {
     const wrapped = Phaser.Math.Wrap(progress, 0, 1);
-    const segmentLengths = this.pathSegments.map((segment) =>
-      Phaser.Math.Distance.Between(segment.from.x, segment.from.y, segment.to.x, segment.to.y),
-    );
-    const total = segmentLengths.reduce((sum, value) => sum + value, 0);
-    let remaining = wrapped * total;
+    let remaining = wrapped * this.pathPerimeter;
 
-    for (let i = 0; i < segmentLengths.length; i += 1) {
-      if (remaining <= segmentLengths[i]) {
+    for (let i = 0; i < this.pathSegmentLengths.length; i += 1) {
+      if (remaining <= this.pathSegmentLengths[i]) {
         return ['bottom', 'right', 'top', 'left'][i];
       }
-      remaining -= segmentLengths[i];
+      remaining -= this.pathSegmentLengths[i];
     }
 
     return 'bottom';
   }
 
   getPigRenderForSide(color, side) {
-    const theme = COLOR_THEMES[color];
+    const theme = getColorTheme(color);
     switch (side) {
       case 'bottom':
         return { texture: theme.pigTextureBack, flipX: false };
       case 'right':
         return { texture: theme.pigTextureLeft, flipX: false };
       case 'left':
-        if (color === 'yellow') {
-          return { texture: theme.pigTextureLeft, flipX: true };
+        if (this.textures.exists(theme.pigTextureRight)) {
+          return { texture: theme.pigTextureRight, flipX: false };
         }
-        return { texture: theme.pigTextureRight, flipX: false };
+        return { texture: theme.pigTextureLeft, flipX: true };
       case 'top':
       default:
         return { texture: theme.pigTexture, flipX: false };
@@ -1332,86 +2154,244 @@ export class GameScene extends Phaser.Scene {
   getConveyorPigDisplaySize(side) {
     switch (side) {
       case 'bottom':
-        return { width: 72, height: 72 };
+        return { width: 68, height: 68 };
       case 'left':
       case 'right':
-        return { width: 76, height: 76 };
+        return { width: 72, height: 72 };
       case 'top':
       default:
-        return { width: 88, height: 88 };
+        return { width: 80, height: 80 };
     }
   }
 
   spawnProjectile(pig, target) {
     target.reservedBy = pig.id;
+    const startGeneration = this.stateGeneration;
     const start = this.getPointOnPath(pig.progress);
     const end = {
       x: this.boardOrigin.x + target.col * this.cellSize,
       y: this.boardOrigin.y + target.row * this.cellSize,
     };
-    const theme = COLOR_THEMES[pig.color];
-    this.playSfx('shot');
-    const projectile = this.add.circle(start.x, start.y, Math.max(6, Math.round(this.cellSize * 0.08)), theme.accent, 1).setDepth(60);
-    projectile.setStrokeStyle(3, 0xffffff, 0.85);
-    const trail = this.add.rectangle(start.x, start.y, Math.max(14, Math.round(this.cellSize * 0.2)), Math.max(4, Math.round(this.cellSize * 0.05)), theme.accent, 0.42)
+    const theme = getColorTheme(pig.color);
+    playSfx('shot');
+
+    const projectile = this.add.circle(start.x, start.y, Math.max(6, Math.round(this.cellSize * 0.085)), theme.accent, 1).setDepth(60);
+    projectile.setStrokeStyle(3, 0xffffff, 0.9);
+    const trail = this.add.rectangle(start.x, start.y, Math.max(14, Math.round(this.cellSize * 0.22)), Math.max(4, Math.round(this.cellSize * 0.055)), theme.accent, 0.45)
       .setDepth(59)
       .setAngle(Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(start.x, start.y, end.x, end.y)));
-    this.activeProjectiles.push(projectile);
 
-    this.tweens.add({
+    const entry = { projectile, trail, tween: null };
+    const tween = this.tweens.add({
       targets: [projectile, trail],
       x: end.x,
       y: end.y,
       scale: 0.7,
-      duration: 220,
+      duration: 210,
       ease: 'Cubic.In',
       onComplete: () => {
-        if (target.alive) {
-          target.reservedBy = null;
-          target.alive = false;
-          this.state.destroyedCount += 1;
-          this.spawnPop(target);
-          this.pulseBoardTile(target);
-
-          if (this.state.destroyedCount >= this.state.totalCubes && this.state.phase === 'playing') {
-            this.state.phase = 'win';
-            this.finalizeWin();
-            const winMessage = this.currentLevelIndex < LEVELS.length - 1
-              ? `Board clear. Level ${this.currentLevelIndex + 2} is now unlocked.`
-              : 'The full level set is clear. Restart to replay the final premium loop.';
-            this.showOverlay('BOARD CLEAR', winMessage);
-            this.setStatus(`Level ${this.currentLevelIndex + 1} cleared.`);
-            this.celebrateBoardClear();
-            this.syncPresentation();
-          } else {
-            this.syncPresentation();
-          }
-        } else {
-          target.reservedBy = null;
-        }
-
+        this.activeProjectiles = this.activeProjectiles.filter((item) => item !== entry);
         projectile.destroy();
         trail.destroy();
+
+        if (!this.state || this.state.generation !== startGeneration) {
+          return;
+        }
+
+        target.reservedBy = null;
+        if (!target.alive) {
+          return;
+        }
+
+        this.applyCubeHit(target, false);
+        if (this.state.phase === 'playing') {
+          if (this.state.destroyedCount >= this.state.totalCubes) {
+            this.handleBoardWin();
+          } else {
+            this.checkDeadlock();
+            this.syncPresentation();
+          }
+        }
       },
     });
+    entry.tween = tween;
+    this.activeProjectiles.push(entry);
   }
 
-  spawnPop(cube) {
+  applyCubeHit(cube, fromBlast = false) {
+    if (!cube.alive) return false;
+
+    if (cube.hp > 1) {
+      cube.hp -= 1;
+      playSfx('crack');
+      this.spawnCrackSparks(cube);
+      this.cameras.main.shake(65, 0.003);
+      this.pulseBoardTile(cube);
+      return false;
+    }
+
+    cube.alive = false;
+    cube.hp = 0;
+    this.state.destroyedCount += 1;
+    if (fromBlast) {
+      this.powerBlastClearedCount += 1;
+      this.state.powerBlastClearedCount = this.powerBlastClearedCount;
+    }
+
+    const now = performance.now();
+    if (now - this.lastPopMs <= COMBO_RESET_MS) {
+      this.popCombo = Math.min(12, this.popCombo + 1);
+    } else {
+      this.popCombo = 0;
+    }
+    this.lastPopMs = now;
+
+    this.spawnPop(cube, fromBlast);
+    this.pulseBoardTile(cube);
+    this.revealExposedMysteryCells(true);
+    this.checkFrozenColumns();
+
+    if (cube.powerKind && !fromBlast) {
+      this.triggerPowerChain(cube);
+    }
+    return true;
+  }
+
+  triggerPowerChain(originCube) {
+    this.usedPowerBlast = true;
+    this.state.usedPowerBlast = true;
+    playSfx('power');
+    this.cameras.main.shake(125, 0.006);
+
+    const processed = new Set([originCube.id]);
+    const queue = [originCube];
+
+    while (queue.length > 0) {
+      const current = queue.shift();
+      this.spawnPowerEffect(current);
+
+      const targets = this.getPowerTargets(current);
+      targets.forEach((other) => {
+        if (!other.alive || processed.has(other.id)) return;
+        const cleared = this.applyCubeHit(other, true);
+        if (cleared && other.powerKind) {
+          processed.add(other.id);
+          queue.push(other);
+        }
+      });
+    }
+
+    this.setStatus('POWER BLAST!');
+  }
+
+  getPowerTargets(cube) {
+    const targets = [];
+    const kind = cube.powerKind;
+    if (kind === 'row') {
+      for (let c = 0; c < this.gridCols; c += 1) {
+        const other = this.getCubeAt(cube.row, c);
+        if (other?.alive && other.id !== cube.id) targets.push(other);
+      }
+    } else if (kind === 'col') {
+      for (let r = 0; r < this.gridRows; r += 1) {
+        const other = this.getCubeAt(r, cube.col);
+        if (other?.alive && other.id !== cube.id) targets.push(other);
+      }
+    } else {
+      for (let dr = -1; dr <= 1; dr += 1) {
+        for (let dc = -1; dc <= 1; dc += 1) {
+          if (dr === 0 && dc === 0) continue;
+          const other = this.getCubeAt(cube.row + dr, cube.col + dc);
+          if (other?.alive) targets.push(other);
+        }
+      }
+    }
+    return targets;
+  }
+
+  spawnPowerEffect(cube) {
+    const cx = this.boardOrigin.x + cube.col * this.cellSize;
+    const cy = this.boardOrigin.y + cube.row * this.cellSize;
+    if (cube.powerKind === 'row') {
+      const width = this.boardBounds.right - this.boardBounds.left;
+      const beam = this.add.rectangle(this.boardCenter.x, cy, width, this.cubeSize * 0.72, 0xffe57f, 0.85).setDepth(65);
+      this.tweens.add({
+        targets: beam,
+        scaleY: 0.1,
+        alpha: 0,
+        duration: 280,
+        ease: 'Quad.Out',
+        onComplete: () => beam.destroy(),
+      });
+    } else if (cube.powerKind === 'col') {
+      const height = this.boardBounds.bottom - this.boardBounds.top;
+      const beam = this.add.rectangle(cx, this.boardCenter.y, this.cubeSize * 0.72, height, 0xffe57f, 0.85).setDepth(65);
+      this.tweens.add({
+        targets: beam,
+        scaleX: 0.1,
+        alpha: 0,
+        duration: 280,
+        ease: 'Quad.Out',
+        onComplete: () => beam.destroy(),
+      });
+    } else {
+      const ring = this.add.circle(cx, cy, this.cellSize * 0.5, 0xffe57f, 0.55)
+        .setStrokeStyle(6, 0xffffff, 0.95)
+        .setDepth(65);
+      this.tweens.add({
+        targets: ring,
+        scale: 3.4,
+        alpha: 0,
+        duration: 320,
+        ease: 'Cubic.Out',
+        onComplete: () => ring.destroy(),
+      });
+    }
+  }
+
+  spawnCrackSparks(cube) {
     const x = this.boardOrigin.x + cube.col * this.cellSize;
     const y = this.boardOrigin.y + cube.row * this.cellSize;
-    const accent = COLOR_THEMES[cube.color].accent;
-    this.playSfx('pop');
-    const ring = this.add.circle(x, y, Math.max(16, Math.round(this.cellSize * 0.23)), accent, 0.72).setDepth(55);
-    const sparkA = this.add.rectangle(x - 16, y + 8, Math.max(10, Math.round(this.cellSize * 0.14)), Math.max(4, Math.round(this.cellSize * 0.06)), accent, 0.86).setDepth(55);
-    const sparkB = this.add.rectangle(x + 16, y - 8, Math.max(10, Math.round(this.cellSize * 0.14)), Math.max(4, Math.round(this.cellSize * 0.06)), 0xffffff, 0.9).setDepth(55);
-    const flash = this.add.circle(x, y, Math.max(12, Math.round(this.cellSize * 0.18)), 0xffffff, 0.9).setDepth(56);
+    for (let i = 0; i < 6; i += 1) {
+      const spark = this.add.rectangle(
+        x,
+        y,
+        Math.max(6, Math.round(this.cellSize * 0.12)),
+        Math.max(4, Math.round(this.cellSize * 0.08)),
+        i % 2 === 0 ? 0xe2e8f0 : 0x94a3b8,
+        0.95,
+      ).setDepth(58);
+      this.tweens.add({
+        targets: spark,
+        x: x + Phaser.Math.Between(-45, 45),
+        y: y + Phaser.Math.Between(-45, 45),
+        angle: Phaser.Math.Between(-120, 120),
+        alpha: 0,
+        scale: 0.3,
+        duration: 240,
+        onComplete: () => spark.destroy(),
+      });
+    }
+  }
+
+  spawnPop(cube, silent = false) {
+    const x = this.boardOrigin.x + cube.col * this.cellSize;
+    const y = this.boardOrigin.y + cube.row * this.cellSize;
+    const accent = getColorTheme(cube.color).accent;
+    if (!silent) {
+      playSfx('pop', { combo: this.popCombo });
+    }
+    const ring = this.add.circle(x, y, Math.max(14, Math.round(this.cellSize * 0.22)), accent, 0.72).setDepth(55);
+    const sparkA = this.add.rectangle(x - 14, y + 7, Math.max(8, Math.round(this.cellSize * 0.14)), Math.max(4, Math.round(this.cellSize * 0.06)), accent, 0.9).setDepth(55);
+    const sparkB = this.add.rectangle(x + 14, y - 7, Math.max(8, Math.round(this.cellSize * 0.14)), Math.max(4, Math.round(this.cellSize * 0.06)), 0xffffff, 0.95).setDepth(55);
+    const flash = this.add.circle(x, y, Math.max(10, Math.round(this.cellSize * 0.16)), 0xffffff, 0.9).setDepth(56);
 
     this.tweens.add({
       targets: [ring, sparkA, sparkB, flash],
       alpha: 0,
-      scale: 2.2,
+      scale: 2.1,
       angle: '+=45',
-      duration: 240,
+      duration: 230,
       onComplete: () => {
         ring.destroy();
         sparkA.destroy();
@@ -1422,16 +2402,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   pulseBoardTile(cube) {
-    const sprite = this.boardSprites.find((entry, index) => {
-      const boardCube = this.state.board[index];
-      return boardCube?.id === cube.id;
-    });
-    if (!sprite) {
-      return;
-    }
+    const sprite = this.boardSpriteMap.get(cube.id);
+    if (!sprite) return;
 
     sprite.plate.setAlpha(1);
-    sprite.glow.setAlpha(0.28);
+    sprite.glow.setAlpha(0.32);
     this.tweens.add({
       targets: [sprite.plate, sprite.glow],
       alpha: { from: sprite.plate.alpha, to: 0.24 },
@@ -1440,76 +2415,281 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  showMosaicReveal() {
+    this.state.board.forEach((cube, idx) => {
+      const sprite = this.boardSpriteMap.get(cube.id);
+      if (!sprite) return;
+      const theme = getColorTheme(cube.color);
+      sprite.mosaicTile
+        .setVisible(true)
+        .setFillStyle(theme.accent, 0.85)
+        .setAlpha(0)
+        .setScale(0.7);
+      this.tweens.add({
+        targets: sprite.mosaicTile,
+        alpha: 0.82,
+        scale: 1,
+        duration: 280,
+        delay: Math.min(360, idx * 4),
+        ease: 'Back.Out',
+      });
+    });
+  }
+
   celebrateBoardClear() {
-    const burst = this.add.particles(0, 0, 'pig-red', {
+    const palette = [...new Set(this.state.board.map((c) => getColorTheme(c.color).accent))];
+    const tint = palette.length ? palette : [0xffd34d, 0xff6b6b, 0x63d98f, 0x2899e8];
+
+    const emitterSq = this.add.particles(0, 0, 'fx-confetti-sq', {
+      x: { min: this.boardBounds.left - 30, max: this.boardBounds.right + 30 },
+      y: { min: this.boardBounds.top - 20, max: this.boardBounds.bottom },
+      speedY: { min: -280, max: -110 },
+      speedX: { min: -140, max: 140 },
+      gravityY: 320,
+      rotate: { min: -180, max: 180 },
+      scale: { start: 1.0, end: 0.15 },
+      alpha: { start: 0.95, end: 0 },
+      lifespan: 1100,
+      quantity: 2,
+      frequency: 26,
+      tint,
+    }).setDepth(1900);
+
+    const emitterDia = this.add.particles(0, 0, 'fx-confetti-dia', {
       x: { min: this.boardBounds.left, max: this.boardBounds.right },
       y: { min: this.boardBounds.top, max: this.boardBounds.bottom },
-      speedY: { min: -220, max: -120 },
-      speedX: { min: -70, max: 70 },
-      scale: { start: 0.05, end: 0 },
-      alpha: { start: 0.45, end: 0 },
-      lifespan: 700,
+      speedY: { min: -300, max: -140 },
+      speedX: { min: -120, max: 120 },
+      gravityY: 280,
+      rotate: { min: 0, max: 360 },
+      scale: { start: 0.9, end: 0 },
+      alpha: { start: 1, end: 0 },
+      lifespan: 1200,
       quantity: 1,
-      frequency: 22,
-      tint: [0xffd34d, 0xff6b6b, 0x63d98f],
-      blendMode: 'ADD',
-    }).setDepth(70);
+      frequency: 36,
+      tint: [0xffffff, 0xffd74d, ...tint.slice(0, 4)],
+    }).setDepth(1901);
 
-    this.time.delayedCall(520, () => burst.destroy());
+    this.confettiEmitters.push(emitterSq, emitterDia);
+
+    this.scheduleTimer(620, () => {
+      emitterSq.stop();
+      emitterDia.stop();
+      this.scheduleTimer(1300, () => {
+        emitterSq.destroy();
+        emitterDia.destroy();
+        this.confettiEmitters = this.confettiEmitters.filter((e) => e !== emitterSq && e !== emitterDia);
+      });
+    });
+  }
+
+  handleBoardWin() {
+    if (!this.state || this.state.phase !== 'playing') return;
+    this.state.phase = 'win';
+    this.hoveredPigColor = null;
+    this.deadlockBanner?.setVisible(false);
+
+    const stats = this.finalizeWin();
+    playSfx('win');
+    this.showMosaicReveal();
+    this.celebrateBoardClear();
+
+    let winTitle = 'BOARD CLEAR';
+    let winMessage;
+    if (this.currentMode === 'daily') {
+      winTitle = 'DAILY COMPLETE';
+      winMessage = stats.dailyResult
+        ? `Daily ${this.pendingDailyDate ?? ''} conquered! Come back tomorrow to keep your streak alive.`
+        : `Daily ${this.pendingDailyDate ?? ''} cleared!`;
+    } else if (this.currentLevelIndex < LEVELS.length - 1) {
+      winMessage = `Level ${this.currentLevelIndex + 2} is now unlocked.`;
+    } else {
+      winMessage = 'You cleared the entire campaign! Replay any board to chase 3★.';
+    }
+
+    this.showOverlay(winTitle, winMessage);
+    this.setStatus(
+      this.currentMode === 'daily'
+        ? `Daily ${this.pendingDailyDate ?? ''} complete!`
+        : `Level ${this.currentLevelIndex + 1} cleared.`,
+    );
+    this.syncPresentation();
+  }
+
+  handleBoardLose() {
+    if (!this.state || this.state.phase !== 'playing') return;
+    this.state.phase = 'lose';
+    this.hoveredPigColor = null;
+    this.deadlockBanner?.setVisible(false);
+
+    const durationMs = Math.round(performance.now() - this.levelStartMs);
+    track('level_fail', {
+      levelIndex: this.currentLevelIndex,
+      mode: this.currentMode,
+      reason: 'out_of_pigs',
+      durationMs,
+    });
+    if (this.currentMode === 'daily' && this.pendingDailyDate) {
+      track('daily_fail', {
+        levelIndex: this.currentLevelIndex,
+        date: this.pendingDailyDate,
+        reason: 'out_of_pigs',
+        durationMs,
+      });
+    }
+
+    playSfx('lose');
+    this.showOverlay(
+      'OUT OF PIGS',
+      this.undoStack.length > 0
+        ? 'No pigs left before the board cleared. Undo your last move or try again!'
+        : 'No pigs remain before the board was cleared.',
+    );
+    this.setStatus('Out of pigs.');
+    this.syncPresentation();
   }
 
   syncPresentation() {
+    if (!this.state) return;
     this.syncBoard();
     this.syncQueue();
     this.syncBench();
     this.syncConveyor();
-    this.syncButtons();
+    this.syncMetricsText();
+    this.syncUndoButton();
+    this.drawExposedHighlights();
     this.syncGameState();
   }
 
+  syncUndoButton() {
+    if (!this.undoBtn) return;
+    const count = this.undoStack.length;
+    const enabled = count > 0 && this.state?.phase === 'playing';
+    this.undoBtn.setEnabled(enabled);
+    this.undoBtn.setLabel(count > 0 ? `↶ UNDO (${count})` : '↶ UNDO');
+  }
+
+  syncMetricsText() {
+    if (!this.state || !this.metricsText) return;
+    const elapsed = formatElapsedTime(performance.now() - this.levelStartMs);
+    this.metricsText.setText(
+      `Cleared ${this.state.destroyedCount}/${this.state.totalCubes}  •  3★ = 0 wasted  •  ⏱ ${elapsed}  •  Bench ${this.getBenchCount()}  •  Conv ${this.state.conveyor.length}/${this.state.conveyorCapacity}`,
+    );
+  }
+
   syncBoard() {
-    this.state.board.forEach((cube, index) => {
-      const sprite = this.boardSprites[index];
-      const theme = COLOR_THEMES[cube.color];
-      sprite.cube.setTexture(theme.cubeTexture);
-      sprite.cube.setVisible(cube.alive);
-      sprite.plate.setAlpha(cube.alive ? 0.82 : 0.18);
+    this.state.board.forEach((cube) => {
+      const sprite = this.boardSpriteMap.get(cube.id);
+      if (!sprite) return;
+      const theme = getColorTheme(cube.color);
+      const isMysteryHidden = cube.alive && !cube.revealed;
+
+      if (sprite.cube.texture.key !== theme.cubeTexture) {
+        sprite.cube.setTexture(theme.cubeTexture);
+        sprite.cube.setDisplaySize(this.cubeDisplaySize, this.cubeDisplaySize);
+      }
+      sprite.cube.setVisible(cube.alive && !isMysteryHidden);
+      sprite.emblem.clear();
+      sprite.mysteryBg.setVisible(isMysteryHidden);
+      sprite.mysteryText.setVisible(isMysteryHidden);
+
+      const isArmored = cube.alive && !isMysteryHidden && cube.maxHp > 1;
+      const isCracked = isArmored && cube.hp < cube.maxHp;
+      sprite.armorBorder.setVisible(isArmored);
+      sprite.crackGraphics.setVisible(isCracked);
+      sprite.armorPillBg.setVisible(isArmored && cube.hp > 1);
+      sprite.armorPillText.setVisible(isArmored && cube.hp > 1);
+      if (isArmored && cube.hp > 1) {
+        sprite.armorPillText.setText(String(cube.hp));
+      }
+      if (isCracked) {
+        sprite.crackGraphics.clear();
+        const half = this.cubeDisplaySize * 0.44;
+        sprite.crackGraphics.lineStyle(Math.max(2, Math.round(this.cellSize * 0.04)), 0x1e293b, 0.9);
+        sprite.crackGraphics.beginPath();
+        sprite.crackGraphics.moveTo(sprite.x - half * 0.7, sprite.y - half * 0.6);
+        sprite.crackGraphics.lineTo(sprite.x - half * 0.1, sprite.y + half * 0.05);
+        sprite.crackGraphics.lineTo(sprite.x + half * 0.55, sprite.y + half * 0.55);
+        sprite.crackGraphics.moveTo(sprite.x - half * 0.1, sprite.y + half * 0.05);
+        sprite.crackGraphics.lineTo(sprite.x + half * 0.45, sprite.y - half * 0.35);
+        sprite.crackGraphics.strokePath();
+      }
+
+      const showPower = cube.alive && !isMysteryHidden && Boolean(cube.powerKind);
+      sprite.powerBadgeBg.setVisible(showPower);
+      sprite.powerBadgeText.setVisible(showPower);
+      if (showPower) {
+        const glyph = cube.powerKind === 'row' ? '↔' : (cube.powerKind === 'col' ? '↕' : '✦');
+        sprite.powerBadgeText.setText(glyph);
+      }
+
+      if (cube.alive && !isMysteryHidden && !showPower) {
+        const emblemSize = Math.max(5, Math.round(this.cubeDisplaySize * 0.16));
+        const offset = this.cubeDisplaySize * 0.25;
+        drawColorEmblem(
+          sprite.emblem,
+          theme.shape,
+          sprite.x - offset,
+          sprite.y + offset,
+          emblemSize,
+          getEmblemContrastColor(cube.color),
+          0.78,
+        );
+      }
+
+      sprite.plate.setAlpha(cube.alive ? 0.84 : 0.18);
       sprite.plate.setStrokeStyle(
         Math.max(2, Math.round(this.cellSize * 0.025)),
-        cube.alive ? theme.accent : CLEARED_PIXEL_STROKE,
-        cube.alive ? 0.12 : 0.14,
+        cube.alive ? (isMysteryHidden ? 0x7b78ff : theme.accent) : CLEARED_PIXEL_STROKE,
+        cube.alive ? 0.16 : 0.14,
       );
       sprite.reveal.setAlpha(cube.alive ? 0.08 : 0.84);
       sprite.underlay.setAlpha(cube.alive ? 0.26 : 0.12);
       sprite.glow.setAlpha(cube.alive ? 0.1 : 0.03);
       sprite.glow.setFillStyle(cube.alive ? theme.accent : CLEARED_PIXEL_GLOW, cube.alive ? 0.1 : 0.03);
-      const displaySize = cube.alive ? this.cubeDisplaySize : this.cubeDisplaySize * 0.92;
-      sprite.cube.setDisplaySize(displaySize, displaySize);
-      sprite.cube.setTint(cube.alive ? 0xffffff : 0xf0fbff);
     });
 
-    this.levelText.setText(
-      `LEVEL ${this.currentLevelIndex + 1}  ${this.levelConfig.name.toUpperCase()}  ${this.gridRows}x${this.gridCols}`,
-    );
-    this.metricsText.setText(
-      `Cleared ${this.state.destroyedCount}/${this.state.totalCubes}   Bench ${this.getBenchCount()}   Queue ${this.state.queue.length}   Conveyor ${this.state.conveyor.length}/${this.state.conveyorCapacity}   Pixel ${this.cellSize}px`,
-    );
+    const titlePrefix = this.currentMode === 'daily' && this.pendingDailyDate
+      ? `DAILY ${this.pendingDailyDate}`
+      : `LEVEL ${this.currentLevelIndex + 1}`;
+    this.levelText.setText(`${titlePrefix}  •  ${this.levelConfig.name.toUpperCase()}  (${this.gridRows}×${this.gridCols})`);
   }
 
   syncQueue() {
+    const queueLen = this.state.queue.length;
+    this.queueLabel.setText(queueLen > 0 ? `QUEUE (${queueLen})` : 'RETURN QUEUE');
+
+    const overflow = Math.max(0, queueLen - QUEUE_VISIBLE_SLOTS);
+    this.queueOverflowBadge.setVisible(overflow > 0);
+    this.queueOverflowBadgeText.setText(`+${overflow}`);
+    this.queueOverflowText.setVisible(overflow > 0);
+    if (overflow > 0) {
+      this.queueOverflowText.setText(`+${overflow} waiting`);
+    }
+
     this.queueSprites.forEach((slot, index) => {
       const pig = this.state.queue[index];
       const isSelected = this.selectedPig.source === 'queue' && index === this.selectedPig.index && this.state.phase === 'playing';
       slot.chrome.setAlpha(pig ? (isSelected ? 1 : 0.94) : 0.3);
-      slot.tray.setFillStyle(pig ? (isSelected ? 0xffefd7 : 0xeaf7ff) : 0x143157, pig ? (isSelected ? 0.22 : 0.1) : 0.12);
-      slot.tray.setStrokeStyle(0, 0x000000, 0);
+      slot.tray.setFillStyle(pig ? (isSelected ? 0xffefd7 : 0xeaf7ff) : 0x143157, pig ? (isSelected ? 0.24 : 0.1) : 0.12);
+      slot.tray.setStrokeStyle(isSelected && pig ? 3 : 0, 0xffb347, isSelected && pig ? 0.9 : 0);
       slot.pig.setVisible(Boolean(pig));
       slot.ammo.setVisible(Boolean(pig));
+      slot.badge.clear();
 
       if (pig) {
-        const displaySize = isSelected ? 80 : 76;
-        slot.pig.setTexture(COLOR_THEMES[pig.color].pigTexture).setDisplaySize(displaySize, displaySize);
-        slot.ammo.setText(`x${pig.ammo}`).setColor(isSelected ? '#173258' : '#31548b');
+        const theme = getColorTheme(pig.color);
+        const displaySize = isSelected ? 76 : 70;
+        slot.pig.setTexture(theme.pigTexture).setDisplaySize(displaySize, displaySize);
+        slot.ammo.setText(`×${pig.ammo}`).setColor(isSelected ? '#173258' : '#31548b');
+
+        const bx = slot.x - 46;
+        const by = slot.y - 26;
+        slot.badge.fillStyle(theme.accent, 0.96);
+        slot.badge.fillCircle(bx, by, 12);
+        slot.badge.lineStyle(2, 0xffffff, 0.92);
+        slot.badge.strokeCircle(bx, by, 12);
+        drawColorEmblem(slot.badge, theme.shape, bx, by, 6, getEmblemContrastColor(pig.color), 0.96);
       }
     });
   }
@@ -1519,10 +2699,17 @@ export class GameScene extends Phaser.Scene {
       ? (this.state.queue[this.selectedPig.index] ?? this.state.bench[this.findNextBenchColumn()]?.[0] ?? this.state.queue[0])
       : (this.state.bench[this.selectedPig.index]?.[0] ?? this.state.bench[this.findNextBenchColumn()]?.[0] ?? this.state.queue[0]);
 
+    this.dockEmblem.clear();
     this.dockArrow.setVisible(Boolean(selectedPig));
     if (selectedPig) {
-      this.launchDock.setTint(COLOR_THEMES[selectedPig.color].shadow);
+      const theme = getColorTheme(selectedPig.color);
+      this.launchDock.setTint(theme.shadow);
       this.dockArrow.setColor('#ffcf7b');
+      this.dockEmblem.fillStyle(theme.accent, 0.96);
+      this.dockEmblem.fillCircle(-20, 12, 16);
+      this.dockEmblem.lineStyle(2.5, 0xffffff, 0.92);
+      this.dockEmblem.strokeCircle(-20, 12, 16);
+      drawColorEmblem(this.dockEmblem, theme.shape, -20, 12, 8.5, getEmblemContrastColor(selectedPig.color), 0.96);
     } else {
       this.launchDock.setTint(0x153764);
       this.dockArrow.setColor('#8ea8c7');
@@ -1530,26 +2717,54 @@ export class GameScene extends Phaser.Scene {
 
     this.benchColumns.forEach((columnView, index) => {
       const column = this.state.bench[index] ?? [];
-      const isSelected = this.selectedPig.source === 'bench' && index === this.selectedPig.index && this.state.phase === 'playing';
+      const frozen = this.getFrozenColumnState(index);
+      const isSelected = !frozen
+        && this.selectedPig.source === 'bench'
+        && index === this.selectedPig.index
+        && this.state.phase === 'playing';
+
       columnView.chrome.setAlpha(column.length ? (isSelected ? 1 : 0.96) : 0.4);
-      columnView.column.setFillStyle(isSelected ? 0xffefd7 : 0x173258, isSelected ? 0.22 : 0.14);
-      columnView.column.setStrokeStyle(0, 0x000000, 0);
+      columnView.column.setFillStyle(isSelected ? 0xffefd7 : 0x173258, isSelected ? 0.24 : 0.14);
+      columnView.column.setStrokeStyle(isSelected && column.length ? 4 : 0, 0xffb347, isSelected && column.length ? 0.9 : 0);
 
       columnView.slots.forEach((slotView, depth) => {
         const pig = column[depth];
         slotView.pad.setFillStyle(0xffffff, pig ? (isSelected && depth === 0 ? 0.16 : depth === 0 ? 0.1 : 0.06) : 0.03);
         slotView.pig.setVisible(Boolean(pig));
         slotView.ammo.setVisible(Boolean(pig));
+        slotView.badge.clear();
 
         if (pig) {
-          const displaySize = depth === 0 ? (isSelected ? 70 : 66) : 60;
-          slotView.pig.setTexture(COLOR_THEMES[pig.color].pigTexture).setDisplaySize(displaySize, displaySize);
-          slotView.ammo.setText(`x${pig.ammo}`).setColor(depth === 0 && isSelected ? '#173258' : '#31548b');
+          const theme = getColorTheme(pig.color);
+          const displaySize = depth === 0 ? (isSelected ? 68 : 62) : 56;
+          slotView.pig.setTexture(theme.pigTexture).setDisplaySize(displaySize, displaySize);
+          slotView.ammo.setText(`×${pig.ammo}`).setColor(depth === 0 && isSelected ? '#173258' : '#31548b');
+
+          if (depth === 0) {
+            const bx = -44;
+            const by = slotView.slotY - 16;
+            slotView.badge.fillStyle(theme.accent, 0.96);
+            slotView.badge.fillCircle(bx, by, 10);
+            slotView.badge.lineStyle(1.5, 0xffffff, 0.92);
+            slotView.badge.strokeCircle(bx, by, 10);
+            drawColorEmblem(slotView.badge, theme.shape, bx, by, 5, getEmblemContrastColor(pig.color), 0.96);
+          }
         }
       });
 
+      const isFrozenVisible = Boolean(frozen);
+      columnView.frostOverlay.setVisible(isFrozenVisible);
+      columnView.frostLines.setVisible(isFrozenVisible);
+      columnView.lockIcon.setVisible(isFrozenVisible);
+      columnView.lockBadgeBg.setVisible(isFrozenVisible);
+      columnView.lockText.setVisible(isFrozenVisible);
+      if (isFrozenVisible) {
+        const left = frozen.unlockAtCleared - this.state.destroyedCount;
+        columnView.lockText.setText(`${left} left`);
+      }
+
       const overflowCount = Math.max(0, column.length - BENCH_VISIBLE_DEPTH);
-      columnView.overflow.setVisible(overflowCount > 0);
+      columnView.overflow.setVisible(overflowCount > 0 && !isFrozenVisible);
       if (overflowCount > 0) {
         columnView.overflow.setText(`+${overflowCount} more`).setColor(isSelected ? '#b4491f' : '#31548b');
       }
@@ -1562,6 +2777,7 @@ export class GameScene extends Phaser.Scene {
       if (!pig) {
         slot.glow.setVisible(false);
         slot.pig.setVisible(false);
+        slot.ammoBg.setVisible(false);
         slot.ammo.setVisible(false);
         return;
       }
@@ -1570,34 +2786,31 @@ export class GameScene extends Phaser.Scene {
       const side = this.getConveyorSide(pig.progress);
       const displaySize = this.getConveyorPigDisplaySize(side);
       const render = this.getPigRenderForSide(pig.color, side);
-      slot.glow.setVisible(true).setPosition(point.x, point.y + 18).setFillStyle(COLOR_THEMES[pig.color].accent, 0.2);
+      const theme = getColorTheme(pig.color);
+
+      const recoilScale = 1 - (pig.recoil ?? 0) * 0.14;
+      const launchScale = 1 + (pig.launchPop ?? 0) * 0.2;
+      const finalScale = recoilScale * launchScale;
+
+      slot.glow.setVisible(true).setPosition(point.x, point.y + 12).setFillStyle(theme.accent, 0.25);
       slot.pig
         .setVisible(true)
         .setTexture(render.texture)
         .setPosition(point.x, point.y)
-        .setDisplaySize(displaySize.width, displaySize.height)
+        .setDisplaySize(displaySize.width * finalScale, displaySize.height * finalScale)
         .setFlipX(render.flipX)
         .setAngle(0);
-      slot.ammo.setVisible(true).setPosition(point.x, point.y + this.ammoOffsetY).setText(`x${pig.ammo}`);
+      slot.ammoBg.setVisible(true).setPosition(point.x, point.y + this.ammoOffsetY);
+      slot.ammo.setVisible(true).setPosition(point.x, point.y + this.ammoOffsetY).setText(`×${pig.ammo}`);
     });
   }
 
-  syncButtons() {
-  }
-
-  setButtonState(button, enabled) {
-    button.shadow.setAlpha(enabled ? 0.28 : 0.12);
-    button.rect.setAlpha(enabled ? 1 : 0.45);
-    button.shine.setAlpha(enabled ? 0.14 : 0.05);
-    button.text.setAlpha(enabled ? 1 : 0.55);
-    button.zone.input.enabled = enabled;
-  }
-
   getPointOnPath(progress) {
-    let remaining = Phaser.Math.Wrap(progress, 0, 1) * this.pathTotalLength;
+    let remaining = Phaser.Math.Wrap(progress, 0, 1) * this.pathPerimeter;
 
-    for (const segment of this.pathSegments) {
-      const length = Phaser.Math.Distance.Between(segment.from.x, segment.from.y, segment.to.x, segment.to.y);
+    for (let i = 0; i < this.pathSegments.length; i += 1) {
+      const segment = this.pathSegments[i];
+      const length = this.pathSegmentLengths[i];
       if (remaining <= length) {
         const t = length === 0 ? 0 : remaining / length;
         return {
@@ -1612,19 +2825,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   syncGameState() {
-    if (!this.state) {
-      return;
-    }
+    if (!this.state) return;
 
     gameState.phase = this.state.phase;
     gameState.notes = [
       this.lastStatus,
-      `Level ${this.currentLevelIndex + 1}/${LEVELS.length}: ${this.levelConfig.name}.`,
+      this.currentMode === 'daily' && this.pendingDailyDate
+        ? `Daily ${this.pendingDailyDate}: ${this.levelConfig.name}.`
+        : `Level ${this.currentLevelIndex + 1}/${LEVELS.length}: ${this.levelConfig.name}.`,
       `Unlocked ${gameState.unlockedLevelCount}/${LEVELS.length} levels. Completed ${gameState.completedLevels.length}.`,
       this.levelConfig.description,
-      `Pixel grid scales to fit the board area at ${this.gridRows} rows x ${this.gridCols} columns.`,
-      'Conveyor path: bottom to right side, then top, then down the left side.',
-      'Returning pigs leave the conveyor into the queue above the bench.',
+      `Grid ${this.gridRows}×${this.gridCols}.`,
+      'Conveyor path: bottom → right → top → left.',
     ];
     gameState.gameplay = {
       coordinateSystem: {
@@ -1632,6 +2844,7 @@ export class GameScene extends Phaser.Scene {
         x: 'increases to the right',
         y: 'increases downward',
       },
+      mode: this.currentMode,
       level: {
         index: this.currentLevelIndex,
         number: this.currentLevelIndex + 1,
@@ -1642,7 +2855,6 @@ export class GameScene extends Phaser.Scene {
         name: this.levelConfig.name,
         rows: this.gridRows,
         cols: this.gridCols,
-        pixelSize: this.cellSize,
       },
       board: this.state.board
         .filter((cube) => cube.alive)
@@ -1650,23 +2862,30 @@ export class GameScene extends Phaser.Scene {
           row: cube.row,
           col: cube.col,
           color: cube.color,
+          hp: cube.hp,
+          revealed: cube.revealed,
+          powerKind: cube.powerKind,
         })),
       bench: this.state.bench.map((column, index) => ({
         column: index,
+        frozen: Boolean(this.getFrozenColumnState(index)),
         selected: this.selectedPig.source === 'bench' && index === this.selectedPig.index,
         pigs: column.map((pig, depth) => ({
           depth,
+          id: pig.id,
           color: pig.color,
           ammo: pig.ammo,
         })),
       })),
       queue: this.state.queue.map((pig, index) => ({
         slot: index,
+        id: pig.id,
         color: pig.color,
         ammo: pig.ammo,
         selected: this.selectedPig.source === 'queue' && index === this.selectedPig.index,
       })),
       conveyor: this.state.conveyor.map((pig) => ({
+        id: pig.id,
         color: pig.color,
         ammo: pig.ammo,
         progress: Number(pig.progress.toFixed(2)),
@@ -1676,18 +2895,54 @@ export class GameScene extends Phaser.Scene {
       conveyorCapacity: this.state.conveyorCapacity,
       lastAction: this.state.lastAction,
       canUndo: this.undoStack.length > 0,
+      isDeadlocked: this.isDeadlocked,
     };
   }
 
   computeRunStats() {
-    const benchRemaining = this.state.bench.reduce((sum, col) => sum + col.length, 0);
-    const queueRemaining = this.state.queue.length;
-    const conveyorRemaining = this.state.conveyor.length;
-    const remaining = benchRemaining + queueRemaining + conveyorRemaining;
+    const activePigs = [];
+    this.state.bench.forEach((col) => col.forEach((pig) => activePigs.push(pig)));
+    this.state.queue.forEach((pig) => activePigs.push(pig));
+    this.state.conveyor.forEach((pig) => activePigs.push(pig));
+
     const launchedHistory = this.state.launchedHistory ?? [];
+    const boardCleared = this.state.destroyedCount >= this.state.totalCubes;
+
+    if (this.levelHasPowerCells && this.usedPowerBlast && boardCleared) {
+      let budget = this.powerBlastClearedCount;
+      const adjustedHistory = launchedHistory.map((entry) => ({ ...entry, finalAmmo: 0 }));
+      const conveyorIds = new Set(this.state.conveyor.map((pig) => pig.id));
+      const sortedUnlaunched = activePigs
+        .filter((pig) => !conveyorIds.has(pig.id))
+        .sort((a, b) => a.ammo - b.ammo);
+      const unforgivenIds = [];
+      sortedUnlaunched.forEach((pig) => {
+        if (pig.ammo <= budget) {
+          budget -= pig.ammo;
+        } else {
+          unforgivenIds.push(pig.id);
+        }
+      });
+      return {
+        stars: computeStars({
+          launchedHistory: adjustedHistory,
+          remaining: unforgivenIds.length,
+          activePigIds: unforgivenIds,
+        }),
+        wastedPigs: countWastedPigs({
+          launchedHistory: adjustedHistory,
+          remaining: unforgivenIds.length,
+          activePigIds: unforgivenIds,
+        }),
+        remaining: unforgivenIds.length,
+      };
+    }
+
+    const activePigIds = activePigs.map((pig) => pig.id);
+    const remaining = activePigs.length;
     return {
-      stars: computeStars({ launchedHistory, remaining }),
-      wastedPigs: countWastedPigs({ launchedHistory, remaining }),
+      stars: computeStars({ launchedHistory, remaining, activePigIds }),
+      wastedPigs: countWastedPigs({ launchedHistory, remaining, activePigIds }),
       remaining,
     };
   }
@@ -1700,68 +2955,96 @@ export class GameScene extends Phaser.Scene {
   }
 
   finalizeWin() {
+    const elapsedMs = Math.round(performance.now() - this.levelStartMs);
     const stats = this.computeRunStats();
-    this.lastWinStats = stats;
-    markLevelCompleted(this.currentLevelIndex, LEVELS.length, stats.stars);
+    let isNewBest = false;
+    let dailyResult = null;
+
+    if (this.currentMode === 'daily') {
+      const date = this.pendingDailyDate || utcDateString(Date.now());
+      this.pendingDailyDate = date;
+      dailyResult = completeDaily(stats.stars, date);
+      track('daily_win', {
+        levelIndex: this.currentLevelIndex,
+        date,
+        stars: stats.stars,
+        newStreak: dailyResult.streak,
+        bestStreak: dailyResult.bestStreak,
+        extended: dailyResult.extended,
+        usedFreeze: dailyResult.usedFreeze,
+        earnedFreeze: dailyResult.earnedFreeze,
+      });
+      if (dailyResult.broken) {
+        track('streak_broken', { previousStreak: dailyResult.previousStreak, newStreak: 1 });
+      } else if (dailyResult.extended && dailyResult.streak > dailyResult.previousStreak) {
+        track('streak_extended', {
+          newStreak: dailyResult.streak,
+          bestStreak: dailyResult.bestStreak,
+          usedGrace: dailyResult.usedGrace,
+          usedFreeze: dailyResult.usedFreeze,
+        });
+      }
+    } else {
+      const previousStars = getStarsForLevel(this.currentLevelIndex) ?? 0;
+      isNewBest = previousStars > 0 && stats.stars > previousStars;
+      markLevelCompleted(this.currentLevelIndex, LEVELS.length, stats.stars, elapsedMs);
+    }
+
     track('level_win', {
       levelIndex: this.currentLevelIndex,
       mode: this.currentMode,
       stars: stats.stars,
       wastedPigs: stats.wastedPigs,
       undosUsed: this.undosUsed,
-      durationMs: Math.round(performance.now() - this.levelStartMs),
+      durationMs: elapsedMs,
     });
-    if (this.currentMode === 'daily' && this.pendingDailyDate) {
-      const date = this.pendingDailyDate;
-      const daily = completeDaily(stats.stars, date);
-      track('daily_win', {
-        levelIndex: this.currentLevelIndex,
-        date,
-        stars: stats.stars,
-        newStreak: daily.streak,
-        bestStreak: daily.bestStreak,
-        extended: daily.extended,
-      });
-      if (daily.broken) {
-        track('streak_broken', { previousStreak: daily.previousStreak, newStreak: 1 });
-      } else if (daily.extended && daily.streak > daily.previousStreak) {
-        track('streak_extended', {
-          newStreak: daily.streak,
-          bestStreak: daily.bestStreak,
-          usedGrace: daily.usedGrace,
-        });
-      }
-    }
-    return stats;
+
+    this.lastWinStats = {
+      ...stats,
+      elapsedMs,
+      isNewBest,
+      dailyResult,
+    };
+    return this.lastWinStats;
   }
 
   handleShutdown() {
+    this.isSceneTransitioning = false;
+    this.clearScheduledTimers();
+    this.clearConfetti();
+    this.clearActiveProjectiles();
     this.tweens?.killAll();
-    this.time?.removeAllEvents();
-    this.input?.keyboard?.removeAllListeners();
 
-    this.activeProjectiles.forEach((projectile) => projectile?.destroy());
-    this.activeProjectiles = [];
+    if (this.input?.keyboard) {
+      this.boundKeyHandlers.forEach(({ eventName, handler }) => {
+        this.input.keyboard.off(eventName, handler);
+      });
+      if (this.boundUnlockAudio) {
+        this.input.keyboard.off('keydown', this.boundUnlockAudio);
+      }
+    }
+    this.boundKeyHandlers = [];
+
+    if (this.input) {
+      if (this.boundUnlockAudio) {
+        this.input.off('pointerdown', this.boundUnlockAudio);
+      }
+      this.input.enabled = true;
+    }
+    this.boundUnlockAudio = null;
+
     this.undoStack = [];
-
-    // Phaser destroys child GameObjects on scene shutdown, but the scene
-    // instance is reused, so we must drop our own references to avoid
-    // syncBench/syncQueue indexing into destroyed sprites on the next create().
     this.boardSprites = [];
+    this.boardSpriteMap.clear();
     this.benchColumns = [];
     this.queueSprites = [];
     this.conveyorSprites = [];
-    this.conveyorMarkers = [];
+    this.conveyorChevrons = [];
     this.levelContainers = [];
+    this.highlightGraphics = null;
     this.state = null;
     this.boardLookup = [];
 
-    if (this.audioContext) {
-      this.audioContext.close().catch((err) => {
-        console.warn('GameScene.shutdown: audioContext close failed', err);
-      });
-      this.audioContext = null;
-      this.masterGain = null;
-    }
+    suspendAudio();
   }
 }

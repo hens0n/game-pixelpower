@@ -2,7 +2,7 @@
   "51": { "subject": "Fish", "category": "animal", "grid": [8, 8], "colors": ["blue", "orange", "white"], "description": "A simple tropical fish facing right with a visible tail fin and eye" },
   "52": { "subject": "House", "category": "building", "grid": [8, 8], "colors": ["red", "brown", "white", "blue"], "description": "A small house with a triangular roof, door, and window" },
   "53": { "subject": "Cat", "category": "animal", "grid": [9, 9], "colors": ["orange", "white", "black", "green"], "description": "A sitting cat facing forward with pointed ears, whiskers, and green eyes" },
-  "54": { "subject": "Heart", "category": "holiday", "grid": [8, 8], "colors": ["red", "pink", "white"], "description": "A Valentine's heart shape, filled red with pink highlights and white sparkle" },
+  "54": { "subject": "Pixel Heart", "category": "holiday", "grid": [8, 8], "colors": ["red", "pink", "white"], "description": "A Valentine's heart shape, filled red with pink highlights and white sparkle" },
   "55": { "subject": "Frog", "category": "animal", "grid": [8, 8], "colors": ["green", "yellow", "red"], "description": "A front-facing frog with big eyes, wide mouth, and yellow belly" },
   "56": { "subject": "Barn", "category": "building", "grid": [9, 9], "colors": ["red", "white", "brown"], "description": "A red barn with white X-pattern doors and brown wooden frame" },
   "57": { "subject": "Bird", "category": "animal", "grid": [8, 8], "colors": ["red", "brown", "yellow"], "description": "A small robin perched on a branch, red breast, brown wings, yellow beak" },

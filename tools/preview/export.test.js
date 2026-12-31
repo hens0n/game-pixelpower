@@ -16,3 +16,19 @@ test('formatExport preserves milestone flag', () => {
 
   assert.match(result, /milestone: true/);
 });
+
+test('formatExport escapes single quotes and backslashes in id, name, and description', () => {
+  const result = formatExport([
+    {
+      id: "bob's-level\\1",
+      name: "Bob's \\ Level",
+      description: "Don't miss the '\\' turn!",
+      layout: [['red']],
+      bench: [{ color: 'red', ammo: 1 }],
+    },
+  ]);
+
+  assert.match(result, /id: 'bob\\'s-level\\\\1'/);
+  assert.match(result, /name: 'Bob\\'s \\\\ Level'/);
+  assert.match(result, /description: 'Don\\'t miss the \\'\\\\\\' turn!'/);
+});

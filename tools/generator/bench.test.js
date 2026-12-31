@@ -41,3 +41,18 @@ test('every pig has ammo >= 1', () => {
     assert.ok(pig.ammo >= 1, `pig with 0 ammo: ${JSON.stringify(pig)}`);
   }
 });
+
+test('buildBench respects benchRange even with rounding edge cases', () => {
+  const layout = [
+    ['red', 'red', 'red', 'yellow', 'green'],
+    ['red', 'red', 'blue', 'yellow', 'green'],
+    ['red', 'red', 'blue', 'orange', 'purple'],
+    ['red', 'red', 'blue', 'orange', 'purple'],
+  ];
+  for (let i = 0; i < 20; i++) {
+    const bench = buildBench(layout, { benchRange: [6, 8] });
+    assert.ok(bench.length >= 6 && bench.length <= 8, `bench length ${bench.length} not in [6,8]`);
+    const totalAmmo = bench.reduce((sum, p) => sum + p.ammo, 0);
+    assert.equal(totalAmmo, 20);
+  }
+});

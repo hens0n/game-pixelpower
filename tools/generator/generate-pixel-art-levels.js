@@ -4,14 +4,19 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { buildPrompt } from './pixel-art-prompt.js';
 import { isSolvable } from './solver.js';
+import {
+  MAX_AMMO_BUMPS,
+  assertRectangular,
+  buildBench,
+  bumpAmmo,
+  levelId,
+} from './pixel-art-assembly.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SUBJECTS_PATH = join(__dirname, 'pixel-art-subjects.json');
 const DEFAULT_OUTPUT = join(__dirname, '../../src/data/pixel-art-levels.js');
 
-const MAX_AMMO_PER_PIG = 8;
 const MAX_RETRIES = 5;
-const MAX_AMMO_BUMPS = 3;
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -24,70 +29,6 @@ function parseArgs() {
   return opts;
 }
 
-function ammoMultiplier(levelNum) {
-  return 1.0 - ((levelNum - 51) / 49) * 0.15;
-}
-
-function buildBench(layout, levelNum) {
-  const colorCounts = {};
-  for (const row of layout) {
-    for (const cell of row) {
-      if (cell !== null) {
-        colorCounts[cell] = (colorCounts[cell] || 0) + 1;
-      }
-    }
-  }
-
-  const multiplier = ammoMultiplier(levelNum);
-  const bench = [];
-
-  for (const [color, count] of Object.entries(colorCounts)) {
-    const totalAmmo = Math.ceil(count * multiplier);
-    const pigCount = Math.ceil(totalAmmo / MAX_AMMO_PER_PIG);
-    const baseAmmo = Math.floor(totalAmmo / pigCount);
-    let remainder = totalAmmo - baseAmmo * pigCount;
-
-    for (let i = 0; i < pigCount; i++) {
-      const extra = remainder > 0 ? 1 : 0;
-      if (remainder > 0) remainder--;
-      bench.push({ color, ammo: baseAmmo + extra });
-    }
-  }
-
-  return bench;
-}
-
-function bumpAmmo(bench, layout) {
-  const colorCounts = {};
-  for (const row of layout) {
-    for (const cell of row) {
-      if (cell !== null) colorCounts[cell] = (colorCounts[cell] || 0) + 1;
-    }
-  }
-
-  const colorAmmo = {};
-  for (const pig of bench) {
-    colorAmmo[pig.color] = (colorAmmo[pig.color] || 0) + pig.ammo;
-  }
-
-  let tightest = null;
-  let lowestRatio = Infinity;
-  for (const [color, count] of Object.entries(colorCounts)) {
-    const ratio = (colorAmmo[color] || 0) / count;
-    if (ratio < lowestRatio) {
-      lowestRatio = ratio;
-      tightest = color;
-    }
-  }
-
-  if (tightest) {
-    const pig = bench.find(p => p.color === tightest);
-    if (pig) pig.ammo += 1;
-  }
-
-  return bench;
-}
-
 async function generateLayout(client, subject) {
   const prompt = buildPrompt(subject);
   const response = await client.messages.create({
@@ -98,25 +39,7 @@ async function generateLayout(client, subject) {
 
   const text = response.content[0].text.trim();
   const layout = JSON.parse(text);
-
-  const [rows, cols] = subject.grid;
-  if (layout.length !== rows) {
-    throw new Error(`Expected ${rows} rows, got ${layout.length}`);
-  }
-  for (let r = 0; r < rows; r++) {
-    if (layout[r].length !== cols) {
-      throw new Error(`Row ${r}: expected ${cols} cols, got ${layout[r].length}`);
-    }
-  }
-
-  for (const row of layout) {
-    for (const cell of row) {
-      if (cell !== null && !subject.colors.includes(cell)) {
-        throw new Error(`Invalid color "${cell}" — allowed: ${subject.colors.join(', ')}`);
-      }
-    }
-  }
-
+  assertRectangular(layout, subject);
   return layout;
 }
 
@@ -133,10 +56,6 @@ function previewLayout(layout, subject) {
     console.log('  ' + line);
   }
   console.log();
-}
-
-function levelId(subject) {
-  return subject.subject.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
 }
 
 function levelName(subject) {

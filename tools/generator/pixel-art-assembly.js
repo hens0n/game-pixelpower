@@ -1,13 +1,14 @@
-import { isSolvable } from './solver.js';
+import { isSolvable, mulberry32, shuffleWithRng } from './solver.js';
+import { SUPPORTED_COLORS } from '../../src/data/level-validation.js';
 
-const MAX_AMMO_PER_PIG = 8;
-const MAX_AMMO_BUMPS = 3;
+export const MAX_AMMO_PER_PIG = 8;
+export const MAX_AMMO_BUMPS = 3;
 
-function ammoMultiplier(levelNum) {
-  return 1.0 - ((levelNum - 51) / 49) * 0.15;
+export function ammoMultiplier() {
+  return 1.0;
 }
 
-export function buildBench(layout, levelNum) {
+export function buildBench(layout, levelNum = 51) {
   const colorCounts = {};
   for (const row of layout) {
     for (const cell of row) {
@@ -33,10 +34,11 @@ export function buildBench(layout, levelNum) {
     }
   }
 
-  return bench;
+  const rng = mulberry32((levelNum * 2654435761) >>> 0);
+  return shuffleWithRng(bench, rng);
 }
 
-function bumpAmmo(bench, layout) {
+export function bumpAmmo(bench, layout) {
   const colorCounts = {};
   for (const row of layout) {
     for (const cell of row) {
@@ -67,14 +69,14 @@ function bumpAmmo(bench, layout) {
   return bench;
 }
 
-function levelId(subject) {
+export function levelId(subject) {
   return subject.subject
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
 
-function assertRectangular(layout, subject) {
+export function assertRectangular(layout, subject) {
   if (!Array.isArray(layout) || layout.length === 0) {
     throw new Error(`${subject.subject}: layout is empty`);
   }
@@ -90,6 +92,19 @@ function assertRectangular(layout, subject) {
         `${subject.subject}: row ${r} has ${row?.length} cols, expected ${expectedCols} (layout is not rectangular)`,
       );
     }
+    row.forEach((cell, c) => {
+      if (cell === null) return;
+      if (typeof cell !== 'string' || !SUPPORTED_COLORS.has(cell)) {
+        throw new Error(
+          `${subject.subject}: unsupported color "${cell}" at layout[${r}][${c}]`,
+        );
+      }
+      if (Array.isArray(subject.colors) && !subject.colors.includes(cell)) {
+        throw new Error(
+          `${subject.subject}: color "${cell}" at layout[${r}][${c}] is not in subject colors (${subject.colors.join(', ')})`,
+        );
+      }
+    });
   });
 }
 

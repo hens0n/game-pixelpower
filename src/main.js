@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 import { gameState } from './state/gameState.js';
+import { isMuted, setMuted, toggleMuted, unlockAudio } from './game/audio.js';
 import { BootScene } from './scenes/BootScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
 import { GameScene } from './scenes/GameScene.js';
@@ -22,7 +23,7 @@ const config = {
     antialias: true,
     pixelArt: false,
     roundPixels: false,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false,
   },
   scene: [BootScene, MenuScene, GameScene],
 };
@@ -45,15 +46,30 @@ function captureState() {
     progress: gameState.progress,
     viewport: gameState.viewport,
     activeScenes,
+    muted: isMuted(),
     notes: gameState.notes,
     gameplay: gameState.gameplay,
   };
+}
+
+function getActiveScene(key) {
+  if (key) {
+    return game.scene.getScene(key);
+  }
+  return game.scene.getScenes(true)[0] ?? null;
 }
 
 window.__PIXELPOWER__ = {
   game,
   gameState,
   captureState,
+  getActiveScene,
+  audio: {
+    isMuted,
+    setMuted,
+    toggleMuted,
+    unlockAudio,
+  },
 };
 
 window.render_game_to_text = () => JSON.stringify(captureState(), null, 2);
@@ -62,6 +78,12 @@ window.advanceTime = async (ms = 16) =>
   new Promise((resolve) => {
     window.setTimeout(resolve, ms);
   });
+
+const handleFirstGesture = () => {
+  unlockAudio();
+};
+window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
+window.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
 
 window.addEventListener('resize', () => {
   gameState.viewport = { width: window.innerWidth, height: window.innerHeight };

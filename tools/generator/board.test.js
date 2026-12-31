@@ -50,3 +50,15 @@ test('checkers pattern is distinct from stripes', () => {
   const checkers = generateBoard({ rows: 6, cols: 6, colors, pattern: 'checkers' });
   assert.notDeepEqual(checkers, stripes);
 });
+
+test('checkers pattern distributes 3 colors evenly', () => {
+  const colors = ['red', 'yellow', 'green'];
+  const board = generateBoard({ rows: 6, cols: 6, colors, pattern: 'checkers' });
+  const counts = {};
+  for (const row of board) {
+    for (const c of row) counts[c] = (counts[c] || 0) + 1;
+  }
+  assert.equal(counts.red, 12);
+  assert.equal(counts.yellow, 12);
+  assert.equal(counts.green, 12);
+});

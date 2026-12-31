@@ -1,24 +1,32 @@
 # Pixel Power
 
-Pixel Power is a browser puzzle game built with Phaser 3 and Vite. Players launch colored pigs onto a conveyor loop, where each pig auto-fires at matching cubes to clear a pixel-art board. The current project includes a menu-driven campaign, handcrafted levels, progression persistence, premium-style generated art assets, and a basic PWA shell.
+Pixel Power is a browser puzzle game built with Phaser 3 and Vite. Players launch colored pigs onto a conveyor loop, where each pig auto-fires at matching cubes to clear a pixel-art board. The project includes a menu-driven campaign, progression persistence, optimized sprite art, lightweight analytics, and an installable PWA shell.
 
 ## Current Features
 
-- Phaser 3 game runtime with Vite-based local development and production builds
+- Phaser 3 game runtime with Vite-based local development, vendor chunk splitting (`phaser`), and production builds
 - Responsive portrait-first layout for desktop and mobile browsers
 - Level browser with paged campaign menu and board preview
-- 50-level campaign with handcrafted milestone pixel-art boards and generated progression content saved in `localStorage`
-- Core gameplay loop with bench management, return queue, undo, restart, win, and jam-loss states
+- 100-level campaign (10 handcrafted, 40 generated/milestone, and 50 pixel-art boards) with progress saved in `localStorage`
+- Core gameplay loop with bench management, return queue, undo, restart, and win states
 - Built-in content generation and preview tooling for candidate level curation
-- Directional pig art, premium board assets, lightweight procedural audio, and service worker registration
+- Optimized directional pig art, cube top textures, UI assets, lightweight procedural audio, and offline-capable service worker
 
 ## Controls
 
-- Mouse / touch: select pigs, launch from bench or queue, and interact with menu controls
-- Keyboard:
-  - `Enter`: confirm common menu/game actions
-  - `U`: undo last move
-  - Level browser navigation is also wired for keyboard use
+- **Mouse / touch**: select pigs, launch from bench or queue, tap on-screen touch buttons during play, and swipe/tap to browse levels in the menu
+- **Keyboard (Gameplay)**:
+  - `Space`: launch the front pig
+  - `U` or `Enter`: undo last move
+  - `R`: restart the current level
+  - `M`: return to the level menu
+  - `F`: toggle fullscreen
+  - `N`: skip to the next level *(dev/testing shortcut)*
+- **Keyboard (Level Menu)**:
+  - Arrow keys (`Left` / `Right` / `Up` / `Down`): move level selection
+  - `PageUp` / `PageDown`: change browser page
+  - `Space` or `Enter`: launch selected level
+  - `F`: toggle fullscreen
 
 ## Getting Started
 
@@ -77,21 +85,27 @@ npm run preview
 
 ```text
 src/
-  data/          Level definitions and campaign content
+  analytics.js   Lightweight gameplay analytics hook
+  data/          Level definitions, pixel-art boards, and validation
+  game/          Core game logic helpers (daily mode, scoring)
   scenes/        Boot, menu, and gameplay scenes
   state/         Shared runtime and persistence state
 public/
-  assets/        Game art and UI textures
-  sw.js          Service worker
+  assets/        Optimized game art and UI textures
+  icons/         SVG and PNG PWA app icons
+  manifest.webmanifest
+  sw.js          Service worker (network-first HTML, cache-first assets)
+tools/           Level generator and candidate preview tools
+docs/            Design specs and documentation
 output/          Local generated artifacts and browser test captures
 ```
 
 ## Persistence
 
-Campaign progress is stored in browser `localStorage` under the key `pixelpower-progress-v1`.
+Campaign progress is stored in browser `localStorage` under the key `pixelpower-progress-v2` (with automatic migration from `pixelpower-progress-v1` if present).
 
 ## Notes
 
-- The project currently ships as a single large Phaser client bundle, so bundle splitting is still an open optimization area.
-- The service worker is enabled from the client and caches core shell files for installable/PWA-style behavior.
+- Phaser is split into its own vendor chunk during production builds to improve browser caching across app updates.
+- The service worker (`pixel-power-v2`) precaches the core shell and icons, uses network-first for HTML navigations, and caches same-origin game assets and bundles at runtime.
 - Generated artifacts and local test output are ignored by git through `.gitignore`.

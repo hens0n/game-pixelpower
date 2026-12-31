@@ -1,17 +1,44 @@
 {
-  "name": "PixelFlow Web",
-  "short_name": "PixelFlow",
-  "description": "Browser-first color sorting puzzle game built with Phaser 3.",
+  "id": "/",
+  "name": "Pixel Power",
+  "short_name": "Pixel Power",
+  "description": "Browser puzzle game built with Phaser 3 where colored pigs fire at matching pixel-art cubes.",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["games", "puzzle"],
   "background_color": "#10264d",
-  "theme_color": "#1a3d7c",
+  "theme_color": "#10264d",
   "icons": [
     {
       "src": "/icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

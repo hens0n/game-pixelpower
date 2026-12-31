@@ -134,10 +134,7 @@ function generateMilestoneCandidate(levelNumber) {
       pattern: 'pixel-art',
       gridSize: `${ms.layout[0].length}x${ms.layout.length}`,
       colorCount: colorSet.size,
-      difficulty: Math.round(scoreDifficulty(
-        ms.layout.map(row => row.map(c => c ?? 'red')),
-        bench,
-      ) * 10) / 10,
+      difficulty: Math.round(scoreDifficulty(ms.layout, bench) * 10) / 10,
       totalCubes,
       totalAmmo: bench.reduce((s, p) => s + p.ammo, 0),
       milestone: true,

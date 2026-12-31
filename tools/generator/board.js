@@ -66,11 +66,25 @@ function stripesPattern(rows, cols, colors) {
 
 function checkersPattern(rows, cols, colors) {
   const palette = shuffle(colors);
+  if (palette.length === 2) {
+    return Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => palette[(r + c) % 2]),
+    );
+  }
+  if (palette.length === 3) {
+    // Knight-shift lattice: every color appears evenly across rows & cols
+    // and differs from all four cardinal neighbors.
+    return Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => palette[(r * 2 + c) % 3]),
+    );
+  }
+  if (palette.length === 4) {
+    return Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => palette[(r % 2) * 2 + (c % 2)]),
+    );
+  }
   return Array.from({ length: rows }, (_, r) =>
-    Array.from({ length: cols }, (_, c) => {
-      const checkerIndex = ((r % 2) * 2 + (c % 2)) % palette.length;
-      return palette[checkerIndex];
-    }),
+    Array.from({ length: cols }, (_, c) => palette[(r * 2 + c) % palette.length]),
   );
 }
 
